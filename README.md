@@ -1,0 +1,41 @@
+# Arkanoid local
+
+Clon personal del Arkanoid arcade de 1986. Diseño en [docs/designs/arkanoid-local.md](docs/designs/arkanoid-local.md) y valores en [docs/designs/arkanoid-rules-spec.md](docs/designs/arkanoid-rules-spec.md).
+
+## Estado
+
+Los seis hitos del diseño están implementados: núcleo, reglas del arcade, táctil, sonido y PWA, los 20 niveles, el editor con copias de seguridad y el jefe del nivel 20. Los valores de juego (velocidades, vida y disparos del jefe, puntos) son provisionales y se ajustan en `src/config.js`.
+
+## Móvil de referencia
+
+iPhone 15 Pro. Sobre este dispositivo se mide el criterio de 55 fps de media en una partida de 5 minutos.
+
+## Despliegue
+
+Sitio de Netlify: `lt-arkanoid` (`https://lt-arkanoid.netlify.app`). No cambies el nombre del proyecto: cambiaría el origen y se perderían los niveles guardados en el navegador. Exporta una copia de seguridad antes de cualquier cambio de nombre.
+
+Para publicar, prepara la carpeta `dist/` (solo contiene lo que el juego necesita, sin documentos de diseño ni informes) y arrástrala a la página de despliegues del sitio en Netlify:
+
+```powershell
+npm run dist
+```
+
+Antes de cada despliegue con cambios, sube `VERSION` en `sw.js` y en `src/version.js` (deben coincidir; `npm test` lo comprueba). Si no la subes, los móviles que ya tienen la aplicación instalada no verán la versión nueva.
+
+## Desarrollo
+
+El juego usa módulos ES y no funciona con doble clic (`file://`). Sirve la carpeta con un servidor estático:
+
+```powershell
+npx --yes serve . -l 8080
+```
+
+y abre `http://localhost:8080`. Con la tecla `P` o `Esc` se pausa, con las flechas o `A` y `D` se mueve la pala, y con el espacio se lanza la bola.
+
+## Pruebas
+
+```powershell
+npm test
+```
+
+Requiere Node 20 o superior. No hay dependencias.

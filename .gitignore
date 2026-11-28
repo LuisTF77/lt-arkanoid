@@ -1,0 +1,10 @@
+# Archivos locales del autor (la almohadilla inicial se escapa con \)
+\#_local/
+
+# Se genera con `npm run dist`
+dist/
+
+node_modules/
+
+# Configuración local de Claude Code
+.claude/settings.local.json

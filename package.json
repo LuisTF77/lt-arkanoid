@@ -1,0 +1,12 @@
+{
+  "name": "arkanoid-local",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "dist": "node scripts/make-dist.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
