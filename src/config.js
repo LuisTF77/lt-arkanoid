@@ -1,0 +1,84 @@
+// Valores iniciales de la especificación (docs/designs/arkanoid-rules-spec.md).
+// Todos son provisionales y se calibran jugando. Solo datos, sin lógica.
+export const CONFIG = {
+  sim: { hz: 120, maxStepsPerFrame: 10 },
+  view: { width: 224, height: 256, dprMax: 2 },
+  // Zona de juego: paredes de 8 px a cada lado y techo bajo la cabecera.
+  field: { left: 8, right: 216, top: 24, bottom: 256 },
+  // Rejilla de nivel: 13 columnas x 18 filas de ladrillos de 16 x 8 px.
+  grid: { cols: 13, rows: 18, brickW: 16, brickH: 8, x: 8, y: 24 },
+  paddle: {
+    y: 232,
+    h: 8,
+    wNormal: 32,
+    wExpanded: 48,
+    keySpeed: 220,
+    maxAngleDeg: 60,
+    minVerticalRatio: 0.25,
+  },
+  ball: {
+    radius: 3,
+    speedStart: 120,
+    speedMax: 300,
+    accelStep: 8,
+    accelEveryHits: 10,
+    maxSubstepPx: 4,
+    launchAngleDeg: 15,
+    // Aceleración por rebotes: tras `afterBounces` rebotes (paredes, pala y ladrillos) la bola gana
+    // `step` px/s en cada rebote, hasta `maxSpeed`. Se puede cambiar en el menú (Ajustes).
+    // afterBounces = 0 o step = 0 la desactivan.
+    ramp: { afterBounces: 200, step: 1, maxSpeed: 480, maxAfterBounces: 5000, maxStep: 20 },
+  },
+  lives: { start: 3, max: 6 },
+  points: {
+    enemyKill: 100,
+    skipLevel: 10000,
+    extraLifeFirst: 20000,
+    extraLifeSecond: 60000,
+    extraLifeEvery: 60000,
+  },
+  capsule: {
+    w: 16,
+    h: 8,
+    fallSpeed: 60,
+    slowFactor: 0.6,
+    slowSeconds: 15,
+    multiAngleDeg: 20,
+    maxBalls: 8,
+  },
+  // Jefe del nivel 20. Especificación, sección 6. Fases según la vida restante.
+  boss: {
+    w: 48,
+    h: 32,
+    // Centro vertical. El jefe toca el techo (24 + 32 / 2): sin hueco por encima, la bola no puede
+    // quedar atrapada entre el techo y el jefe ni golpearlo en rebotes seguidos.
+    y: 40,
+    hp: 36,
+    invulnSeconds: 0.15,
+    dyingSeconds: 2,
+    points: 50000,
+    shotSpeed: 65,
+    // Con 40 px entre proyectiles la pala (32 px) cabe entre dos: se puede pasar por el hueco.
+    shotSpacing: 40,
+    laserBulletsPerHit: 4,
+    phases: [
+      { minHp: 25, speedX: 40, interval: 2.8, shots: 1 },
+      { minHp: 12, speedX: 60, interval: 2.2, shots: 2 },
+      { minHp: 0, speedX: 80, interval: 1.8, shots: 2 },
+    ],
+  },
+  laser: { maxBullets: 2, perSecond: 4, bulletSpeed: 300, bulletW: 2, bulletH: 6 },
+  enemy: {
+    w: 12,
+    h: 12,
+    firstSpawnSeconds: 5,
+    spawnMinSeconds: 8,
+    spawnMaxSeconds: 12,
+    coneSpeedY: 30,
+    coneSwayX: 25,
+    orbeSpeedX: 35,
+    orbeSpeedY: 25,
+    lifetimeSeconds: 25,
+  },
+  input: { tapMaxMs: 200, tapMaxPx: 10 },
+};
