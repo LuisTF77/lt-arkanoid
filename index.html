@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f1f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Arkanoid local</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #0b0f1f;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      font-family: "Courier New", monospace;
+      color: #e8eefc;
+    }
+    [hidden] { display: none !important; }
+    canvas { display: block; touch-action: none; }
+    button, select, input {
+      font: inherit;
+      color: #e8eefc;
+      background: rgba(27, 36, 71, 0.9);
+      border: 1px solid #5aa9ff;
+      border-radius: 8px;
+      min-height: 40px;
+      padding: 0 10px;
+      touch-action: manipulation;
+    }
+    input { -webkit-user-select: text; user-select: text; background: #0b0f1f; }
+
+    /* Botones de pausa, silencio y salir durante la partida */
+    .corner {
+      position: fixed;
+      right: max(8px, env(safe-area-inset-right));
+      bottom: max(8px, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+    .corner button { min-width: 44px; min-height: 44px; }
+    body[data-scene="menu"] .corner, body[data-scene="editor"] .corner { display: none; }
+    #btn-exit { display: none; }
+    body[data-mode="test"] #btn-exit, body[data-mode="custom"] #btn-exit { display: inline-block; }
+
+    /* Menú */
+    #menu-extras {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      color: #7f8db3;
+      font-size: 13px;
+      text-align: center;
+      z-index: 4;
+    }
+    body[data-scene="menu"] #menu-extras { display: flex; }
+    #menu-extras .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    #btn-update { border-color: #4cd964; }
+    #backup-note.warn { color: #ffd83d; }
+
+    /* Editor */
+    #editor {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      background: #0b0f1f;
+      overflow-y: auto;
+      padding: max(8px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom));
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    #editor .bar { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100%; max-width: 520px; }
+    #ed-name { flex: 1 1 140px; min-width: 120px; }
+    #ed-grid { touch-action: none; border: 1px solid #1b2447; max-width: 100%; }
+    #ed-palette { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 520px; }
+    #ed-palette .tool {
+      width: 40px;
+      height: 40px;
+      min-height: 40px;
+      padding: 0;
+      border: 2px solid #1b2447;
+      color: #0b0f1f;
+      font-weight: bold;
+    }
+    #ed-palette .tool.active { border-color: #ffffff; outline: 2px solid #5aa9ff; }
+    #ed-enemies { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: 13px; }
+    #ed-enemies input { width: 56px; }
+    #ed-status { min-height: 32px; max-width: 520px; text-align: center; font-size: 13px; }
+
+    /* Mis niveles y Ajustes */
+    #mylevels, #settings {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      background: rgba(11, 15, 31, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    #mylevels .panel, #settings .panel {
+      width: 100%;
+      max-width: 520px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: #0f1530;
+      border: 1px solid #5aa9ff;
+      border-radius: 12px;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+    #mylevels h2, #settings h2 { margin: 0 0 8px; font-size: 18px; }
+    #settings label { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; font-size: 14px; }
+    #settings input { width: 100%; box-sizing: border-box; }
+    #settings small { color: #7f8db3; }
+    #settings .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    #settings p { font-size: 13px; color: #9fb4dc; margin: 8px 0; }
+    .ml-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid #1b2447; }
+    .ml-name { flex: 1 1 140px; display: flex; flex-direction: column; }
+    .ml-name small { color: #7f8db3; }
+    .ml-row button { min-height: 36px; padding: 0 8px; }
+
+    #toast {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      top: max(12px, env(safe-area-inset-top));
+      z-index: 20;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #1b2447;
+      border: 1px solid #5aa9ff;
+      font-size: 13px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body data-scene="menu" data-mode="">
+  <canvas id="game"></canvas>
+
+  <div class="corner">
+    <button id="btn-exit" type="button" aria-label="Salir">Salir</button>
+    <button id="btn-pause" type="button" aria-label="Pausa">II</button>
+    <button id="btn-mute" type="button" aria-label="Silenciar">&#x1F50A;</button>
+  </div>
+
+  <div id="menu-extras">
+    <div class="row">
+      <button id="btn-play" type="button">Jugar</button>
+      <button id="btn-mylevels" type="button">Mis niveles</button>
+      <button id="btn-editor" type="button">Editor</button>
+      <button id="btn-settings" type="button">Ajustes</button>
+    </div>
+    <div id="backup-note"></div>
+    <div class="row">
+      <button id="btn-export" type="button">Exportar copia</button>
+      <button id="btn-import" type="button">Importar copia</button>
+    </div>
+    <div id="version-label"></div>
+    <div class="row">
+      <button id="btn-update" type="button" hidden>Hay una versión nueva: actualizar</button>
+      <button id="btn-force" type="button">Forzar actualización</button>
+    </div>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="bar">
+      <input id="ed-name" type="text" maxlength="40" placeholder="Nombre del nivel" aria-label="Nombre del nivel">
+      <button id="ed-new" type="button">Nuevo</button>
+      <button id="ed-save" type="button">Guardar</button>
+      <button id="ed-test" type="button">Probar</button>
+    </div>
+    <canvas id="ed-grid"></canvas>
+    <div id="ed-palette"></div>
+    <div id="ed-enemies">
+      <label>Enemigos
+        <select id="ed-max" aria-label="Máximo de enemigos">
+          <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        </select>
+      </label>
+      <label>Compuertas
+        <input id="ed-g1" type="number" min="0" max="12" aria-label="Columna de la primera compuerta">
+        <input id="ed-g2" type="number" min="0" max="12" aria-label="Columna de la segunda compuerta">
+      </label>
+    </div>
+    <div class="bar">
+      <button id="ed-undo" type="button">Deshacer</button>
+      <button id="ed-mine" type="button">Mis niveles</button>
+      <button id="ed-dup" type="button">Duplicar</button>
+      <button id="ed-del" type="button">Borrar</button>
+    </div>
+    <div class="bar">
+      <button id="ed-export" type="button">Exportar copia</button>
+      <button id="ed-import" type="button">Importar copia</button>
+      <button id="ed-exit" type="button">Salir</button>
+    </div>
+    <div id="ed-status" role="status"></div>
+  </div>
+
+  <div id="mylevels" hidden>
+    <div class="panel">
+      <h2>Mis niveles</h2>
+      <div id="ml-list"></div>
+      <button id="ml-close" type="button">Cerrar</button>
+    </div>
+  </div>
+
+  <div id="settings" hidden>
+    <div class="panel">
+      <h2>Ajustes</h2>
+      <p>La bola puede acelerar poco a poco en partidas largas. Cuenta los rebotes en paredes, pala y ladrillos desde que se lanza la bola; se reinicia al perder una vida.</p>
+      <label>Rebotes antes de acelerar
+        <input id="set-after" type="number" inputmode="numeric" min="0" max="5000" step="10">
+        <small>0 = no acelerar nunca</small>
+      </label>
+      <label>Aumento de velocidad por rebote (px/s)
+        <input id="set-step" type="number" inputmode="decimal" min="0" max="20" step="0.5">
+        <small>0 = sin aumento. La bola no pasa de 480 px/s.</small>
+      </label>
+      <p id="set-summary"></p>
+      <div class="row">
+        <button id="set-reset" type="button">Restablecer</button>
+        <button id="set-close" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" hidden></div>
+  <input id="file-import" type="file" accept="application/json,.json" hidden>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
