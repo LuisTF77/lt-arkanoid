@@ -20,6 +20,8 @@ Para publicar, prepara la carpeta `dist/` (solo contiene lo que el juego necesit
 npm run dist
 ```
 
+El mismo `dist/` se publica también en `https://www.luistf.com/arkanoid/` (la portada de la web personal enlaza a `arkanoid/`). Por eso `manifest.webmanifest` usa rutas relativas (`./`) en `start_url` y `scope`: así la aplicación se instala bien tanto en la raíz de Netlify como en esa subcarpeta.
+
 Antes de cada despliegue con cambios, sube `VERSION` en `sw.js` y en `src/version.js` (deben coincidir; `npm test` lo comprueba). Si no la subes, los móviles que ya tienen la aplicación instalada no verán la versión nueva.
 
 ## Desarrollo
