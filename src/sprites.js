@@ -75,7 +75,7 @@ function capsuleSprite(code, color, scale, w = 16, h = 8) {
   return c;
 }
 
-const CAPSULE_COLORS = { L: '#ff5d5d', E: '#4d7cff', C: '#4cd964', S: '#ff9f43', D: '#2ed3e6', B: '#d65bff', P: '#ffd83d' };
+const CAPSULE_COLORS = { L: '#ff5d5d', E: '#4d7cff', C: '#4cd964', S: '#ff9f43', D: '#2ed3e6', B: '#d65bff', P: '#ffd83d', X: '#8a93a8' };
 
 function paddleSprite(w, scale, edge = PALETTE.paddleEdge, h = 8) {
   const c = makeCanvas(w * scale, h * scale);
@@ -94,6 +94,57 @@ function paddleSprite(w, scale, edge = PALETTE.paddleEdge, h = 8) {
   return c;
 }
 
+// Pala de fuego (bomba cargada): cuerpo rojo y amarillo con llamas por encima. El sprite mide FLAME px más
+// de alto que la pala y se dibuja subido esos píxeles. Varios fotogramas para que las llamas se muevan.
+export const FLAME = 4;
+const FIRE_FRAMES = 4;
+
+function fireSprite(w, scale, edge, frame, h = 8) {
+  const c = makeCanvas(w * scale, (h + FLAME) * scale);
+  const x = c.getContext('2d');
+  x.scale(scale, scale);
+  // Llamas: lenguas de alto variable según el fotograma.
+  const tongues = Math.round(w / 5);
+  for (let i = 0; i < tongues; i++) {
+    const cx = ((i + 0.5) * w) / tongues;
+    const t = Math.sin(i * 2.1 + frame * 1.7) * 0.5 + 0.5;
+    const tip = FLAME * (1 - t * 0.85);
+    const half = w / tongues / 2 + 0.6;
+    x.fillStyle = i % 2 === frame % 2 ? '#ffd83d' : '#ff9f43';
+    x.beginPath();
+    x.moveTo(cx - half, FLAME + 2);
+    x.quadraticCurveTo(cx - half * 0.3, FLAME * 0.6, cx, tip);
+    x.quadraticCurveTo(cx + half * 0.3, FLAME * 0.6, cx + half, FLAME + 2);
+    x.closePath();
+    x.fill();
+  }
+  // Cuerpo: amarillo arriba, naranja y rojo abajo, con brasas que cambian de sitio.
+  const grad = x.createLinearGradient(0, FLAME, 0, FLAME + h);
+  grad.addColorStop(0, '#fff3a0');
+  grad.addColorStop(0.35, '#ffd83d');
+  grad.addColorStop(0.65, '#ff7a1a');
+  grad.addColorStop(1, '#d81e1e');
+  x.fillStyle = grad;
+  x.beginPath();
+  x.roundRect(0.5, FLAME + 0.5, w - 1, h - 1, 3.5);
+  x.fill();
+  x.fillStyle = 'rgba(255,255,255,0.55)';
+  for (let i = 0; i < 3; i++) {
+    const ex = ((i * 11 + frame * 7) % (w - 6)) + 3;
+    x.fillRect(ex, FLAME + 3 + ((i + frame) % 2), 1.2, 1.2);
+  }
+  x.strokeStyle = edge;
+  x.lineWidth = 1;
+  x.beginPath();
+  x.roundRect(0.5, FLAME + 0.5, w - 1, h - 1, 3.5);
+  x.stroke();
+  return c;
+}
+
+function fireFrames(w, scale, edge) {
+  return Array.from({ length: FIRE_FRAMES }, (_, f) => fireSprite(w, scale, edge, f));
+}
+
 export function createSprites(scale) {
   const bricks = {};
   for (const [code, color] of Object.entries(PALETTE.bricks)) bricks[code] = brickSprite(color, scale);
@@ -109,6 +160,13 @@ export function createSprites(scale) {
       E: paddleSprite(48, scale),
       L: paddleSprite(32, scale, '#ff5d5d'),
       C: paddleSprite(32, scale, '#4cd964'),
+    },
+    // Pala de fuego según el modo (el borde conserva el color del láser y de atrapar).
+    firePaddles: {
+      normal: fireFrames(32, scale, '#d81e1e'),
+      E: fireFrames(48, scale, '#d81e1e'),
+      L: fireFrames(32, scale, '#ff5d5d'),
+      C: fireFrames(32, scale, '#4cd964'),
     },
   };
 }

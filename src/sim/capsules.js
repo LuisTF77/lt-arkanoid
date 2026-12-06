@@ -1,9 +1,9 @@
 import { CONFIG } from '../config.js';
-import { createBall } from './ball.js';
+import { createBall, launchBall } from './ball.js';
 import { movePaddle } from './paddle.js';
 import { addScore, completeLevel } from './rules.js';
 
-// Las siete cápsulas. Efectos y reglas: especificación, sección 4.
+// Las ocho cápsulas. Efectos y reglas: especificación, sección 4.
 // L, E y C forman un grupo: recoger una quita las otras dos.
 export const CAPSULES = {
   L: { name: 'LÁSER', color: '#ff5d5d' },
@@ -13,6 +13,7 @@ export const CAPSULES = {
   D: { name: 'MULTIBOLA', color: '#2ed3e6' },
   B: { name: 'SALTO', color: '#d65bff' },
   P: { name: 'VIDA', color: '#ffd83d' },
+  X: { name: 'BOMBA', color: '#8a93a8' },
 };
 
 export function setPaddleMode(world, mode) {
@@ -25,6 +26,7 @@ export function setPaddleMode(world, mode) {
 export function clearEffects(world) {
   setPaddleMode(world, null);
   world.slow = 0;
+  world.bomb = false;
   world.capsules = [];
   world.bullets = [];
   world.laserCooldown = 0;
@@ -83,6 +85,10 @@ export function applyCapsule(world, code, events) {
     case 'P':
       world.lives = Math.min(CONFIG.lives.max, world.lives + 1);
       break;
+    case 'X':
+      // Bomba: queda cargada hasta pulsar el botón de lanzar (espacio o toque). Una sola carga.
+      world.bomb = true;
+      break;
     default:
   }
   events.push({ type: 'capsuleCaught', code });
@@ -137,4 +143,61 @@ export function updateBullets(world, dt, damageBrick, killEnemyAt) {
     keep.push(b);
   }
   world.bullets = keep;
+}
+
+// Bomba: la bola explota, rompe los ladrillos a `bombRadius` casillas a su alrededor, en círculo, salvo los
+// dorados, y se divide en `bombBalls` bolas hacia arriba en abanico. Una casilla entra en el círculo si su
+// centro está a menos de radio + media casilla, contando en casillas (con radio 3: 37 casillas, 7 de ancho).
+// `destroyBrick` rompe un ladrillo del todo (también los plateados). Devuelve si ha explotado.
+export function detonateBomb(world, events, destroyBrick) {
+  if (!world.bomb) return false;
+  const source = world.balls.find((b) => !b.stuck);
+  if (!source) return false;
+  world.bomb = false;
+  const C = CONFIG.capsule;
+  const grid = world.bricks.grid;
+  const col = Math.floor((source.x - grid.x) / grid.bw);
+  const row = Math.floor((source.y - grid.y) / grid.bh);
+  const r = C.bombRadius;
+  const limit = (r + 0.5) * (r + 0.5);
+  let destroyed = 0;
+  for (let rr = Math.max(0, row - r); rr <= Math.min(grid.rows - 1, row + r); rr++) {
+    for (let cc = Math.max(0, col - r); cc <= Math.min(grid.cols - 1, col + r); cc++) {
+      if ((rr - row) ** 2 + (cc - col) ** 2 > limit) continue;
+      const brick = grid.cells[rr * grid.cols + cc];
+      if (!brick || !brick.alive || !brick.destructible) continue;
+      destroyBrick(brick);
+      destroyed += 1;
+    }
+  }
+  world.explosions.push({
+    x: grid.x + (col - r) * grid.bw,
+    y: grid.y + (row - r) * grid.bh,
+    w: (2 * r + 1) * grid.bw,
+    h: (2 * r + 1) * grid.bh,
+    t: 0,
+  });
+  events.push({ type: 'bombExploded', col, row, destroyed });
+
+  // La bola se divide en 5, en abanico hacia arriba, sin pasar del tope de bolas.
+  const speed = source.speed || CONFIG.ball.speedStart;
+  const others = world.balls.length - 1;
+  const count = Math.max(1, Math.min(C.bombBalls, C.maxBalls - others));
+  const spread = C.multiAngleDeg;
+  const balls = [];
+  for (let i = 0; i < count; i++) {
+    const deg = (i - (count - 1) / 2) * spread;
+    const ball = i === 0 ? source : createBall(source.x, source.y, source.r);
+    launchBall(ball, speed, deg);
+    balls.push(ball);
+  }
+  world.balls.push(...balls.slice(1));
+  return true;
+}
+
+// La animación de la explosión dura `bombFlashSeconds`.
+export function updateExplosions(world, dt) {
+  if (world.explosions.length === 0) return;
+  for (const e of world.explosions) e.t += dt;
+  world.explosions = world.explosions.filter((e) => e.t < CONFIG.capsule.bombFlashSeconds);
 }

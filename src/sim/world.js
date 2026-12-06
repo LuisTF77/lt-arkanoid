@@ -1,7 +1,7 @@
 import { CONFIG } from '../config.js';
 import { createBall, launchBall, setSpeed } from './ball.js';
 import { createBricks, hitBrick } from './bricks.js';
-import { clearEffects, fireLaser, spawnCapsule, updateBullets, updateCapsules } from './capsules.js';
+import { clearEffects, detonateBomb, fireLaser, spawnCapsule, updateBullets, updateCapsules, updateExplosions } from './capsules.js';
 import { moveBall } from './collision.js';
 import { collideBallsWithEnemies, createEnemyState, killEnemyAt, updateEnemies } from './enemies.js';
 import { collideBallsWithBoss, createBoss, hitBossWithBullet, updateBoss } from './boss.js';
@@ -26,6 +26,8 @@ export function createWorld(level, opts = {}) {
     boss: level.objective === 'boss' ? createBoss() : null,
     mode: null, // null | 'L' | 'E' | 'C'
     slow: 0,
+    bomb: false, // cápsula X cargada: explota al pulsar lanzar
+    explosions: [],
     laserCooldown: 0,
     laserSide: 1,
     lives: opts.lives ?? CONFIG.lives.start,
@@ -121,6 +123,11 @@ function damageBrick(world, brick, source) {
   }
 }
 
+// Rompe un ladrillo del todo (explosión de la bomba). Los dorados no se rompen.
+function destroyBrick(world, brick) {
+  while (brick.alive && brick.destructible) damageBrick(world, brick, 'bomb');
+}
+
 function releaseStuckBalls(world) {
   const maxAngle = CONFIG.paddle.maxAngleDeg;
   const half = world.paddle.w / 2;
@@ -181,9 +188,16 @@ export function step(world, input, dt) {
       b.y = world.paddle.y - b.r;
     }
   }
-  if (input?.launch) releaseStuckBalls(world);
+  // El botón de lanzar suelta primero las bolas pegadas; si no hay, hace explotar la bomba cargada.
+  let bombed = false;
+  if (input?.launch) {
+    if (world.balls.some((b) => b.stuck)) releaseStuckBalls(world);
+    else bombed = detonateBomb(world, events, (brick) => destroyBrick(world, brick));
+  }
 
-  fireLaser(world, input, dt, events);
+  // La pulsación que hace explotar la bomba no dispara el láser.
+  fireLaser(world, bombed ? { ...input, fire: false, fireHeld: false } : input, dt, events);
+  updateExplosions(world, dt);
 
   const ballDt = world.slow > 0 ? dt * CONFIG.capsule.slowFactor : dt;
   for (const b of world.balls) {

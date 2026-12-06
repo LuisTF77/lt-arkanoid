@@ -45,6 +45,10 @@ export const CONFIG = {
     slowSeconds: 15,
     multiAngleDeg: 20,
     maxBalls: 8,
+    // Bomba (X): radio de la explosión en casillas, bolas tras explotar y duración del destello.
+    bombRadius: 3,
+    bombBalls: 5,
+    bombFlashSeconds: 0.35,
   },
   // Jefe del nivel 20. Especificación, sección 6. Fases según la vida restante.
   boss: {

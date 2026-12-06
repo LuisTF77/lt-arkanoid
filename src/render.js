@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { bossPhase } from './sim/boss.js';
 import { CAPSULES } from './sim/capsules.js';
 import { isRamping } from './sim/world.js';
-import { createSprites, PALETTE } from './sprites.js';
+import { createSprites, FLAME, PALETTE } from './sprites.js';
 
 // Dibuja el estado en un canvas lógico de 224 x 256 escalado a la pantalla.
 export function createRenderer(canvas) {
@@ -74,6 +74,7 @@ export function createRenderer(canvas) {
     const effects = [];
     if (world.mode) effects.push(CAPSULES[world.mode].name);
     if (world.slow > 0) effects.push(`${CAPSULES.S.name} ${Math.ceil(world.slow)}`);
+    if (world.bomb) effects.push(CAPSULES.X.name);
     if (isRamping(world)) effects.push('ACELERA');
     if (effects.length) text(effects.join('  '), 12, 246, { color: '#7f8db3' });
   }
@@ -160,6 +161,28 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  // Destello de la bomba: un círculo de casillas, que en píxeles es una elipse (las casillas son de 16 x 8).
+  function drawExplosion(ex) {
+    const k = Math.min(1, ex.t / CONFIG.capsule.bombFlashSeconds);
+    const grow = 1 - (1 - k) * (1 - k);
+    const cx = ex.x + ex.w / 2;
+    const cy = ex.y + ex.h / 2;
+    const w = ex.w * (0.4 + 0.6 * grow);
+    const h = ex.h * (0.4 + 0.6 * grow);
+    ctx.save();
+    ctx.globalAlpha = 0.75 * (1 - k);
+    ctx.fillStyle = '#ffd83d';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.9 * (1 - k);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w / 4, h / 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawWorld(world, alpha = 1) {
     drawFrame();
     for (const b of world.bricks.list) {
@@ -170,14 +193,22 @@ export function createRenderer(canvas) {
       ctx.drawImage(sprites.capsules[c.code], c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
     }
     for (const e of world.enemies) drawEnemy(e, alpha);
+    for (const ex of world.explosions) drawExplosion(ex);
     ctx.fillStyle = '#ffd83d';
     for (const b of world.bullets) {
       ctx.fillRect(b.x - CONFIG.laser.bulletW / 2, b.y - CONFIG.laser.bulletH / 2, CONFIG.laser.bulletW, CONFIG.laser.bulletH);
     }
     const p = world.paddle;
     const px = p.px + (p.x - p.px) * alpha;
-    const sprite = sprites.paddles[world.mode] ?? sprites.paddles.normal;
-    ctx.drawImage(sprite, px - p.w / 2, p.y, p.w, p.h);
+    if (world.bomb) {
+      // Bomba cargada: pala de fuego, con las llamas cambiando unas 12 veces por segundo.
+      const frames = sprites.firePaddles[world.mode] ?? sprites.firePaddles.normal;
+      const sprite = frames[Math.floor(world.time * 12) % frames.length];
+      ctx.drawImage(sprite, px - p.w / 2, p.y - FLAME, p.w, p.h + FLAME);
+    } else {
+      const sprite = sprites.paddles[world.mode] ?? sprites.paddles.normal;
+      ctx.drawImage(sprite, px - p.w / 2, p.y, p.w, p.h);
+    }
     ctx.fillStyle = PALETTE.ball;
     for (const b of world.balls) {
       const bx = b.px + (b.x - b.px) * alpha;

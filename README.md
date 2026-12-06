@@ -32,7 +32,7 @@ El juego usa módulos ES y no funciona con doble clic (`file://`). Sirve la carp
 npx --yes serve . -l 8080
 ```
 
-y abre `http://localhost:8080`. Con la tecla `P` o `Esc` se pausa, con las flechas o `A` y `D` se mueve la pala, y con el espacio se lanza la bola.
+y abre `http://localhost:8080`. Con la tecla `P` o `Esc` se pausa, con las flechas o `A` y `D` se mueve la pala, y con el espacio se lanza la bola (o explota la bomba, si se ha recogido la cápsula `X`).
 
 ## Pruebas
 

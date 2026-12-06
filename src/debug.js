@@ -1,7 +1,7 @@
 import { applyCapsule } from './sim/capsules.js';
 import { VERSION } from './version.js';
 
-const CAPSULE_ORDER = ['L', 'E', 'C', 'S', 'D', 'B', 'P'];
+const CAPSULE_ORDER = ['L', 'E', 'C', 'S', 'D', 'B', 'P', 'X'];
 
 // Panel de depuración (solo con ?debug=1): FPS medios de los últimos 60 s, bolas,
 // errores capturados y atajos con Mayús: N saltar nivel, V vidas infinitas, C forzar cápsula.
