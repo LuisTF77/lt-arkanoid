@@ -235,6 +235,20 @@ export function createEditor({ ui, startTest, exit }) {
       b.setAttribute('aria-label', t.label);
       b.style.background = t.color;
       b.textContent = t.kind === 'capsule' ? t.code : t.kind === 'erase' ? '✕' : '';
+      if (t.kind === 'brick' && t.code === GOLD) {
+        // El botón del dorado lleva la misma marca que el ladrillo indestructible.
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 32;
+        const x = c.getContext('2d');
+        x.fillStyle = t.color;
+        x.fillRect(0, 0, 64, 32);
+        drawUnbreakableMark(x, 0, 0, 64, 32);
+        b.style.backgroundImage = `url(${c.toDataURL()})`;
+        b.style.backgroundSize = '100% 50%';
+        b.style.backgroundPosition = 'center';
+        b.style.backgroundRepeat = 'no-repeat';
+      }
       b.addEventListener('click', () => {
         tool = t;
         for (const el of paletteEl.children) el.classList.toggle('active', el === b);
