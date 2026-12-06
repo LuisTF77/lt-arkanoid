@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
 
-const INCLUDE = ['index.html', 'manifest.webmanifest', 'sw.js', 'netlify.toml', 'icons', 'src'];
+const INCLUDE = ['index.html', 'manifest.webmanifest', 'sw.js', 'netlify.toml', '.htaccess', 'icons', 'src'];
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist);

@@ -1,0 +1,11 @@
+# Cabeceras para servidores Apache o LiteSpeed (www.luistf.com/arkanoid en Blumhost).
+# Hacen lo mismo que netlify.toml: el service worker y la página no se cachean, para que
+# una versión nueva se vea sin esperar, y el manifiesto se sirve con su tipo correcto.
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|index\.html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>

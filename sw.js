@@ -1,6 +1,6 @@
 // Service worker. La versión se sube a mano y debe coincidir con src/version.js.
 // La lista de archivos es fija: tests/precache.test.js comprueba que está completa.
-const VERSION = '7';
+const VERSION = '8';
 const CACHE = `arkanoid-${VERSION}`;
 
 const PRECACHE = [
@@ -42,7 +42,10 @@ const PRECACHE = [
 
 self.addEventListener('install', (event) => {
   // No se llama a skipWaiting: la versión nueva espera a que el jugador la acepte en el menú.
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  // `cache: 'reload'` descarga cada archivo del servidor, sin pasar por la caché HTTP del navegador:
+  // si el servidor cachea los .js, la versión nueva no debe guardarse con archivos de la anterior.
+  const requests = PRECACHE.map((url) => new Request(url, { cache: 'reload' }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
 
 self.addEventListener('activate', (event) => {
