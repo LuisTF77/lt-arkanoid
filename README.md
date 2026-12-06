@@ -20,9 +20,11 @@ Para publicar, prepara la carpeta `dist/` (solo contiene lo que el juego necesit
 npm run dist
 ```
 
-El mismo `dist/` se publica también en `https://www.luistf.com/arkanoid/` (la portada de la web personal enlaza a `arkanoid/`). Por eso `manifest.webmanifest` usa rutas relativas (`./`) en `start_url` y `scope`: así la aplicación se instala bien tanto en la raíz de Netlify como en esa subcarpeta.
+El mismo `dist/` se publica también en `https://www.luistf.com/arkanoid/` (la portada de la web personal enlaza a `arkanoid/`). Por eso `manifest.webmanifest` usa rutas relativas (`./`) en `start_url` y `scope`: así la aplicación se instala bien tanto en la raíz de Netlify como en esa subcarpeta. Esa web está en Blumhost (Apache o LiteSpeed), donde no se aplica `netlify.toml`; por eso `dist/` incluye también un `.htaccess` con las mismas cabeceras. Para subirlo, en el Administrador de archivos de cPanel: carga el zip de `dist/` en `public_html/arkanoid` y extráelo sobrescribiendo.
 
 Antes de cada despliegue con cambios, sube `VERSION` en `sw.js` y en `src/version.js` (deben coincidir; `npm test` lo comprueba). Si no la subes, los móviles que ya tienen la aplicación instalada no verán la versión nueva.
+
+Una versión nueva no se aplica sola: el service worker la descarga y la deja esperando. En el menú aparece el botón «Hay una versión nueva: actualizar», que la activa. «Forzar actualización» borra las cachés y recarga, por si algo se queda atascado.
 
 ## Desarrollo
 
