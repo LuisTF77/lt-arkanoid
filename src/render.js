@@ -74,6 +74,7 @@ export function createRenderer(canvas) {
     const effects = [];
     if (world.mode) effects.push(CAPSULES[world.mode].name);
     if (world.slow > 0) effects.push(`${CAPSULES.S.name} ${Math.ceil(world.slow)}`);
+    if (world.bomb) effects.push(CAPSULES.X.name);
     if (isRamping(world)) effects.push('ACELERA');
     if (effects.length) text(effects.join('  '), 12, 246, { color: '#7f8db3' });
   }
@@ -160,6 +161,24 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
+  // Destello de la bomba: cubre la zona de la explosión y se desvanece.
+  function drawExplosion(ex) {
+    const k = Math.min(1, ex.t / CONFIG.capsule.bombFlashSeconds);
+    const grow = 1 - (1 - k) * (1 - k);
+    const cx = ex.x + ex.w / 2;
+    const cy = ex.y + ex.h / 2;
+    const w = ex.w * (0.4 + 0.6 * grow);
+    const h = ex.h * (0.4 + 0.6 * grow);
+    ctx.save();
+    ctx.globalAlpha = 0.75 * (1 - k);
+    ctx.fillStyle = '#ffd83d';
+    ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+    ctx.globalAlpha = 0.9 * (1 - k);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(cx - w / 4, cy - h / 4, w / 2, h / 2);
+    ctx.restore();
+  }
+
   function drawWorld(world, alpha = 1) {
     drawFrame();
     for (const b of world.bricks.list) {
@@ -170,6 +189,7 @@ export function createRenderer(canvas) {
       ctx.drawImage(sprites.capsules[c.code], c.x - c.w / 2, c.y - c.h / 2, c.w, c.h);
     }
     for (const e of world.enemies) drawEnemy(e, alpha);
+    for (const ex of world.explosions) drawExplosion(ex);
     ctx.fillStyle = '#ffd83d';
     for (const b of world.bullets) {
       ctx.fillRect(b.x - CONFIG.laser.bulletW / 2, b.y - CONFIG.laser.bulletH / 2, CONFIG.laser.bulletW, CONFIG.laser.bulletH);

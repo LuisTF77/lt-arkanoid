@@ -77,10 +77,12 @@ Las cápsulas se definen **en el nivel**, por ladrillo. No hay azar en tiempo de
 | `D` | Multibola | La bola actual se divide en 3 bolas con ángulos separados 20° | Hasta quedar una bola |
 | `B` | Salto de nivel | Completa el nivel actual al instante. Otorga 10 000 puntos. En el nivel 20 se ignora | Instantáneo |
 | `P` | Vida extra | +1 vida, respetando el tope | Instantáneo |
+| `X` | Bomba | Queda cargada. Al pulsar lanzar (espacio o toque), la bola explota: rompe todos los ladrillos a 3 casillas o menos a su alrededor (cuadrado de 7 x 7 casillas), plateados incluidos y dorados no, y se divide en 5 bolas en abanico hacia arriba, separadas 20° | Hasta pulsar lanzar o perder la última bola |
 
 *   **Exclusión:** `L`, `E` y `C` son un grupo. Recoger una quita las otras dos. El resto se acumula con cualquiera.
 *   **Multibola:** perder una bola cuando quedan otras no cuesta vida. Perder la última bola cuesta una vida y quita todos los efectos.
 *   **Atrapar:** es un estado de la pala. La bola pegada se lanza con el botón de lanzar.
+*   **Bomba:** si hay bolas pegadas (atrapar), el botón de lanzar las suelta primero; la bomba explota en la siguiente pulsación. Explota la primera bola en juego. Los ladrillos rotos dan sus puntos y sueltan sus cápsulas. Con el tope de 8 bolas, la división se queda en las que quepan. Aparece en los niveles 4, 8, 11, 14 y 17.
 *   **Topes:** 8 bolas, 6 balas y 40 partículas a la vez. Sin pools.
 
 ## 5. Enemigos
@@ -173,7 +175,7 @@ Diseños propios, sin copiar los del arcade. Cada nivel se valida con el validad
 | 19 | 76 | 22 | 18 | 3 | Doble muro |
 | 20 | 20 (flancos plateados) | 20 | 0 | 2 | Jefe |
 
-Cada nivel reparte entre 2 y 5 cápsulas, con al menos una de las siete en los niveles 1-5.
+Cada nivel reparte entre 2 y 6 cápsulas, con al menos una de las siete del arcade en los niveles 1-5. La bomba (`X`), propia de esta versión, aparece en los niveles 4, 8, 11, 14 y 17.
 
 ## 10. Entrada
 

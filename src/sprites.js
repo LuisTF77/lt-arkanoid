@@ -75,7 +75,7 @@ function capsuleSprite(code, color, scale, w = 16, h = 8) {
   return c;
 }
 
-const CAPSULE_COLORS = { L: '#ff5d5d', E: '#4d7cff', C: '#4cd964', S: '#ff9f43', D: '#2ed3e6', B: '#d65bff', P: '#ffd83d' };
+const CAPSULE_COLORS = { L: '#ff5d5d', E: '#4d7cff', C: '#4cd964', S: '#ff9f43', D: '#2ed3e6', B: '#d65bff', P: '#ffd83d', X: '#8a93a8' };
 
 function paddleSprite(w, scale, edge = PALETTE.paddleEdge, h = 8) {
   const c = makeCanvas(w * scale, h * scale);
