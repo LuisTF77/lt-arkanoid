@@ -1,7 +1,8 @@
-import { COLS, DESTRUCTIBLE_CODES, ROWS } from '../levels/schema.js';
+import { COLS, DESTRUCTIBLE_CODES, GOLD, ROWS } from '../levels/schema.js';
 import { validateLevel } from '../levels/validate.js';
 import * as storage from '../storage.js';
 import { BRICK_TOOLS, CAPSULE_TOOLS, ERASER } from './palette.js';
+import { drawUnbreakableMark } from '../sprites.js';
 
 const MAX_UNDO = 50;
 const PLACEHOLDER_ID = 'usr-00000000-0000-4000-8000-000000000000';
@@ -137,6 +138,7 @@ export function createEditor({ ui, startTest, exit }) {
         ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
         ctx.fillStyle = 'rgba(255,255,255,0.35)';
         ctx.fillRect(x + 2, y + 2, w - 4, Math.max(1, h * 0.12));
+        if (code === GOLD) drawUnbreakableMark(ctx, x, y, w, h);
         const cap = draft.capsules[`${r},${c}`];
         if (cap) {
           ctx.fillStyle = '#0b0f1f';
@@ -233,6 +235,20 @@ export function createEditor({ ui, startTest, exit }) {
       b.setAttribute('aria-label', t.label);
       b.style.background = t.color;
       b.textContent = t.kind === 'capsule' ? t.code : t.kind === 'erase' ? '✕' : '';
+      if (t.kind === 'brick' && t.code === GOLD) {
+        // El botón del dorado lleva la misma marca que el ladrillo indestructible.
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 32;
+        const x = c.getContext('2d');
+        x.fillStyle = t.color;
+        x.fillRect(0, 0, 64, 32);
+        drawUnbreakableMark(x, 0, 0, 64, 32);
+        b.style.backgroundImage = `url(${c.toDataURL()})`;
+        b.style.backgroundSize = '100% 50%';
+        b.style.backgroundPosition = 'center';
+        b.style.backgroundRepeat = 'no-repeat';
+      }
       b.addEventListener('click', () => {
         tool = t;
         for (const el of paletteEl.children) el.classList.toggle('active', el === b);

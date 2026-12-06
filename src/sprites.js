@@ -36,7 +36,32 @@ function shade(hex, amount) {
   return `rgb(${r},${g},${b})`;
 }
 
-function brickSprite(color, scale, w = 16, h = 8) {
+// Marca del ladrillo indestructible (dorado): marco interior oscuro y dos
+// remaches a los lados, como una placa metálica atornillada.
+export function drawUnbreakableMark(x, bx, by, w, h) {
+  const u = h / 8;
+  x.strokeStyle = 'rgba(40,25,0,0.75)';
+  x.lineWidth = 0.7 * u;
+  x.strokeRect(bx + 1.6 * u, by + 1.6 * u, w - 3.2 * u, h - 3.2 * u);
+  const r = 0.75 * u;
+  const dx = 3 * u;
+  const dy = h / 2;
+  for (const [cx, cy] of [
+    [bx + dx, by + dy],
+    [bx + w - dx, by + dy],
+  ]) {
+    x.fillStyle = 'rgba(40,25,0,0.85)';
+    x.beginPath();
+    x.arc(cx, cy, r, 0, Math.PI * 2);
+    x.fill();
+    x.fillStyle = 'rgba(255,245,200,0.9)';
+    x.beginPath();
+    x.arc(cx - r * 0.35, cy - r * 0.35, r * 0.4, 0, Math.PI * 2);
+    x.fill();
+  }
+}
+
+function brickSprite(color, scale, w = 16, h = 8, unbreakable = false) {
   const c = makeCanvas(w * scale, h * scale);
   const x = c.getContext('2d');
   x.scale(scale, scale);
@@ -50,6 +75,7 @@ function brickSprite(color, scale, w = 16, h = 8) {
   x.strokeRect(0.5, 0.5, w - 1, h - 1);
   x.fillStyle = 'rgba(255,255,255,0.35)';
   x.fillRect(1.5, 1.2, w - 3, 1);
+  if (unbreakable) drawUnbreakableMark(x, 0, 0, w, h);
   return c;
 }
 
@@ -147,7 +173,7 @@ function fireFrames(w, scale, edge) {
 
 export function createSprites(scale) {
   const bricks = {};
-  for (const [code, color] of Object.entries(PALETTE.bricks)) bricks[code] = brickSprite(color, scale);
+  for (const [code, color] of Object.entries(PALETTE.bricks)) bricks[code] = brickSprite(color, scale, 16, 8, code === 'G');
   const capsules = {};
   for (const [code, color] of Object.entries(CAPSULE_COLORS)) capsules[code] = capsuleSprite(code, color, scale);
   return {
