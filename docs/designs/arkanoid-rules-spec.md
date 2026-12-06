@@ -77,7 +77,7 @@ Las cápsulas se definen **en el nivel**, por ladrillo. No hay azar en tiempo de
 | `D` | Multibola | La bola actual se divide en 3 bolas con ángulos separados 20° | Hasta quedar una bola |
 | `B` | Salto de nivel | Completa el nivel actual al instante. Otorga 10 000 puntos. En el nivel 20 se ignora | Instantáneo |
 | `P` | Vida extra | +1 vida, respetando el tope | Instantáneo |
-| `X` | Bomba | Queda cargada. Al pulsar lanzar (espacio o toque), la bola explota: rompe todos los ladrillos a 3 casillas o menos a su alrededor (cuadrado de 7 x 7 casillas), plateados incluidos y dorados no, y se divide en 5 bolas en abanico hacia arriba, separadas 20° | Hasta pulsar lanzar o perder la última bola |
+| `X` | Bomba | Queda cargada. Al pulsar lanzar (espacio o toque), la bola explota: rompe todos los ladrillos a 3 casillas o menos a su alrededor (en círculo: entran las casillas cuyo centro está a menos de 3,5 casillas; 37 casillas, 7 de ancho y 7 de alto), plateados incluidos y dorados no, y se divide en 5 bolas en abanico hacia arriba, separadas 20° | Hasta pulsar lanzar o perder la última bola |
 
 *   **Exclusión:** `L`, `E` y `C` son un grupo. Recoger una quita las otras dos. El resto se acumula con cualquiera.
 *   **Multibola:** perder una bola cuando quedan otras no cuesta vida. Perder la última bola cuesta una vida y quita todos los efectos.

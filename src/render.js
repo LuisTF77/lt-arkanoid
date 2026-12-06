@@ -161,7 +161,7 @@ export function createRenderer(canvas) {
     ctx.restore();
   }
 
-  // Destello de la bomba: cubre la zona de la explosión y se desvanece.
+  // Destello de la bomba: un círculo de casillas, que en píxeles es una elipse (las casillas son de 16 x 8).
   function drawExplosion(ex) {
     const k = Math.min(1, ex.t / CONFIG.capsule.bombFlashSeconds);
     const grow = 1 - (1 - k) * (1 - k);
@@ -172,10 +172,14 @@ export function createRenderer(canvas) {
     ctx.save();
     ctx.globalAlpha = 0.75 * (1 - k);
     ctx.fillStyle = '#ffd83d';
-    ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.globalAlpha = 0.9 * (1 - k);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(cx - w / 4, cy - h / 4, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, w / 4, h / 4, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 

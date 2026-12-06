@@ -314,7 +314,7 @@ test('bomba: queda cargada al recogerla y explota al pulsar lanzar', () => {
   assert.equal(w.explosions.length, 1);
 });
 
-test('bomba: rompe los ladrillos a 3 casillas alrededor, plateados incluidos, y no los dorados', () => {
+test('bomba: rompe los ladrillos a 3 casillas alrededor en círculo, plateados incluidos, y no los dorados', () => {
   // Rejilla llena entre las filas 2 y 14: plateados en la fila 6 y dorados en la columna 6.
   const cells = {};
   for (let r = 2; r <= 14; r++) cells[r] = r === 6 ? 'sssssssssssss' : 'wwwwwwGwwwwww';
@@ -327,18 +327,25 @@ test('bomba: rompe los ladrillos a 3 casillas alrededor, plateados incluidos, y 
   g.cells[8 * 13 + 4] = null;
   ballAt(w, 8, 4);
   step(w, { ...NONE, launch: true }, DT);
+  let expected = 0;
   for (let r = 2; r <= 14; r++) {
     for (let c = 0; c < 13; c++) {
       const brick = w.bricks.list.find((b) => b.row === r && b.col === c);
-      const inside = Math.abs(r - 8) <= 3 && Math.abs(c - 4) <= 3;
+      const inside = (r - 8) ** 2 + (c - 4) ** 2 <= 12;
+      if (inside && brick.code !== 'G' && !(r === 8 && c === 4)) expected += brick.points;
       if (brick.code === 'G') assert.equal(brick.alive, true, `dorado ${r},${c}`);
       else if (r === 8 && c === 4) continue;
       else assert.equal(brick.alive, !inside, `ladrillo ${r},${c} ${inside ? 'dentro' : 'fuera'}`);
     }
   }
-  // Puntos: la fila 6 da 7 plateados; las otras 6 filas, 6 blancos cada una (sin el dorado) menos el hueco.
-  const silverPoints = 50 * 20;
-  assert.equal(w.score, (6 * 6 - 1) * 50 + 7 * silverPoints);
+  // Borde del círculo (centro en 8,4): (5,5) y (8,7) caen dentro; (5,2) y (6,7) quedan fuera, aunque
+  // estarían dentro de un cuadrado de 7 x 7.
+  const alive = (r, c) => w.bricks.list.find((b) => b.row === r && b.col === c).alive;
+  assert.equal(alive(5, 5), false);
+  assert.equal(alive(8, 7), false);
+  assert.equal(alive(5, 2), true);
+  assert.equal(alive(6, 7), true);
+  assert.equal(w.score, expected);
 });
 
 test('bomba: tras explotar la bola se divide en 5, hacia arriba y separadas 20°', () => {

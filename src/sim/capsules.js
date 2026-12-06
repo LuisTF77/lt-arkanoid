@@ -145,8 +145,9 @@ export function updateBullets(world, dt, damageBrick, killEnemyAt) {
   world.bullets = keep;
 }
 
-// Bomba: la bola explota, rompe los ladrillos a `bombRadius` casillas a su alrededor (un cuadrado de
-// 7 x 7 casillas con radio 3) salvo los dorados, y se divide en `bombBalls` bolas hacia arriba en abanico.
+// Bomba: la bola explota, rompe los ladrillos a `bombRadius` casillas a su alrededor, en círculo, salvo los
+// dorados, y se divide en `bombBalls` bolas hacia arriba en abanico. Una casilla entra en el círculo si su
+// centro está a menos de radio + media casilla, contando en casillas (con radio 3: 37 casillas, 7 de ancho).
 // `destroyBrick` rompe un ladrillo del todo (también los plateados). Devuelve si ha explotado.
 export function detonateBomb(world, events, destroyBrick) {
   if (!world.bomb) return false;
@@ -158,9 +159,11 @@ export function detonateBomb(world, events, destroyBrick) {
   const col = Math.floor((source.x - grid.x) / grid.bw);
   const row = Math.floor((source.y - grid.y) / grid.bh);
   const r = C.bombRadius;
+  const limit = (r + 0.5) * (r + 0.5);
   let destroyed = 0;
   for (let rr = Math.max(0, row - r); rr <= Math.min(grid.rows - 1, row + r); rr++) {
     for (let cc = Math.max(0, col - r); cc <= Math.min(grid.cols - 1, col + r); cc++) {
+      if ((rr - row) ** 2 + (cc - col) ** 2 > limit) continue;
       const brick = grid.cells[rr * grid.cols + cc];
       if (!brick || !brick.alive || !brick.destructible) continue;
       destroyBrick(brick);
