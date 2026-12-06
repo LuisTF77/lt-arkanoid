@@ -16,6 +16,10 @@ const SOUNDS = {
     { type: 'sine', f0: 784, dur: 0.12, at: 0.24 },
   ],
   bossHit: [{ type: 'square', f0: 120, dur: 0.1 }],
+  bomb: [
+    { type: 'sawtooth', f0: 160, f1: 40, dur: 0.4, gain: 0.32 },
+    { type: 'square', f0: 90, f1: 50, dur: 0.25, gain: 0.2 },
+  ],
 };
 
 export function createAudio() {
@@ -91,6 +95,9 @@ export function createAudio() {
           break;
         case 'levelCleared':
           play('levelCleared');
+          break;
+        case 'bombExploded':
+          play('bomb');
           break;
         case 'bossHit':
           play('bossHit');

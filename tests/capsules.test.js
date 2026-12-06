@@ -288,3 +288,114 @@ test('los puntos de un plateado dependen del número de nivel', () => {
   for (let i = 0; i < 3; i++) w.collision.onBrickHit(brick);
   assert.equal(w.score, 500);
 });
+
+// Bola en juego en la casilla (fila, columna) de la rejilla, subiendo.
+function ballAt(w, row, col) {
+  const g = w.bricks.grid;
+  const b = w.balls[0];
+  b.x = g.x + col * g.bw + g.bw / 2;
+  b.y = g.y + row * g.bh + g.bh / 2;
+  b.vx = 0;
+  b.vy = -120;
+  b.speed = 120;
+  return b;
+}
+
+test('bomba: queda cargada al recogerla y explota al pulsar lanzar', () => {
+  const w = playing(makeLevel({ cells: BRICKS }));
+  applyCapsule(w, 'X', []);
+  assert.equal(w.bomb, true);
+  ballAt(w, 12, 6);
+  run(w, 0.1);
+  assert.equal(w.bomb, true, 'sin pulsar no explota');
+  const events = step(w, { ...NONE, launch: true }, DT);
+  assert.equal(w.bomb, false);
+  assert.ok(events.some((e) => e.type === 'bombExploded'));
+  assert.equal(w.explosions.length, 1);
+});
+
+test('bomba: rompe los ladrillos a 3 casillas alrededor en círculo, plateados incluidos, y no los dorados', () => {
+  // Rejilla llena entre las filas 2 y 14: plateados en la fila 6 y dorados en la columna 6.
+  const cells = {};
+  for (let r = 2; r <= 14; r++) cells[r] = r === 6 ? 'sssssssssssss' : 'wwwwwwGwwwwww';
+  const w = playing(makeLevel({ cells }), { levelNumber: 20 });
+  applyCapsule(w, 'X', []);
+  // Hueco donde está la bola, para que no rebote antes de explotar.
+  const g = w.bricks.grid;
+  const center = g.cells[8 * 13 + 4];
+  center.alive = false;
+  g.cells[8 * 13 + 4] = null;
+  ballAt(w, 8, 4);
+  step(w, { ...NONE, launch: true }, DT);
+  let expected = 0;
+  for (let r = 2; r <= 14; r++) {
+    for (let c = 0; c < 13; c++) {
+      const brick = w.bricks.list.find((b) => b.row === r && b.col === c);
+      const inside = (r - 8) ** 2 + (c - 4) ** 2 <= 12;
+      if (inside && brick.code !== 'G' && !(r === 8 && c === 4)) expected += brick.points;
+      if (brick.code === 'G') assert.equal(brick.alive, true, `dorado ${r},${c}`);
+      else if (r === 8 && c === 4) continue;
+      else assert.equal(brick.alive, !inside, `ladrillo ${r},${c} ${inside ? 'dentro' : 'fuera'}`);
+    }
+  }
+  // Borde del círculo (centro en 8,4): (5,5) y (8,7) caen dentro; (5,2) y (6,7) quedan fuera, aunque
+  // estarían dentro de un cuadrado de 7 x 7.
+  const alive = (r, c) => w.bricks.list.find((b) => b.row === r && b.col === c).alive;
+  assert.equal(alive(5, 5), false);
+  assert.equal(alive(8, 7), false);
+  assert.equal(alive(5, 2), true);
+  assert.equal(alive(6, 7), true);
+  assert.equal(w.score, expected);
+});
+
+test('bomba: tras explotar la bola se divide en 5, hacia arriba y separadas 20°', () => {
+  const w = playing(makeLevel({ cells: BRICKS }));
+  applyCapsule(w, 'X', []);
+  ballAt(w, 12, 6);
+  step(w, { ...NONE, launch: true }, DT);
+  assert.equal(w.balls.length, CONFIG.capsule.bombBalls);
+  const angles = w.balls.map((b) => Math.round(Math.atan2(b.vx, -b.vy) * (180 / Math.PI))).sort((a, b) => a - b);
+  assert.deepEqual(angles, [-40, -20, 0, 20, 40]);
+  for (const b of w.balls) assert.ok(b.vy < 0 && !b.stuck);
+});
+
+test('bomba: respeta el tope de 8 bolas y suelta las cápsulas de los ladrillos rotos', () => {
+  const w = playing(makeLevel({ cells: { 5: '.wwwwwwwwwww.' }, capsules: { '5,6': 'P' } }));
+  applyCapsule(w, 'D', []);
+  applyCapsule(w, 'D', []);
+  assert.equal(w.balls.length, 5);
+  applyCapsule(w, 'X', []);
+  ballAt(w, 7, 6);
+  step(w, { ...NONE, launch: true }, DT);
+  assert.equal(w.balls.length, CONFIG.capsule.maxBalls);
+  assert.ok(w.capsules.some((c) => c.code === 'P'));
+});
+
+test('bomba: con bolas pegadas, lanzar las suelta primero y la siguiente pulsación explota', () => {
+  const w = parked(makeLevel({ cells: BRICKS }));
+  applyCapsule(w, 'X', []);
+  step(w, { ...NONE, launch: true }, DT);
+  assert.equal(w.bomb, true);
+  assert.equal(w.balls[0].stuck, false);
+  const events = step(w, { ...NONE, launch: true }, DT);
+  assert.ok(events.some((e) => e.type === 'bombExploded'));
+});
+
+test('bomba: la pulsación que la hace explotar no dispara el láser', () => {
+  const w = playing(makeLevel({ cells: BRICKS }));
+  applyCapsule(w, 'L', []);
+  applyCapsule(w, 'X', []);
+  ballAt(w, 12, 6);
+  const events = step(w, { ...NONE, launch: true, fire: true, fireHeld: true }, DT);
+  assert.ok(events.some((e) => e.type === 'bombExploded'));
+  assert.ok(!events.some((e) => e.type === 'laserFired'));
+});
+
+test('bomba: perder la última bola descarga la bomba', () => {
+  const w = playing(makeLevel({ cells: BRICKS }));
+  applyCapsule(w, 'X', []);
+  w.balls[0].y = CONFIG.field.bottom + 20;
+  step(w, NONE, DT);
+  assert.equal(w.phase, 'ready');
+  assert.equal(w.bomb, false);
+});

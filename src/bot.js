@@ -144,6 +144,8 @@ export function createBot(seed = 1) {
       }
     } else {
       stuckFor = 0;
+      // Bomba cargada: el bot la hace explotar en cuanto puede.
+      if (world.bomb) input.launch = true;
     }
 
     // Bola más urgente: la que baja y llegará antes a la pala.

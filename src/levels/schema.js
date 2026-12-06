@@ -8,7 +8,7 @@ export const DESTRUCTIBLE_CODES = 'wocgrbmys'.split('');
 export const GOLD = 'G';
 export const BRICK_CODES = [...DESTRUCTIBLE_CODES, GOLD];
 export const CELL_CODES = [EMPTY, ...BRICK_CODES];
-export const CAPSULE_CODES = ['L', 'E', 'C', 'S', 'D', 'B', 'P'];
+export const CAPSULE_CODES = ['L', 'E', 'C', 'S', 'D', 'B', 'P', 'X'];
 export const ENEMY_TYPES = ['cono', 'orbe'];
 export const OBJECTIVES = ['clear', 'boss'];
 
