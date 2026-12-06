@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { bossPhase } from './sim/boss.js';
 import { CAPSULES } from './sim/capsules.js';
 import { isRamping } from './sim/world.js';
-import { createSprites, PALETTE } from './sprites.js';
+import { createSprites, FLAME, PALETTE } from './sprites.js';
 
 // Dibuja el estado en un canvas lógico de 224 x 256 escalado a la pantalla.
 export function createRenderer(canvas) {
@@ -200,8 +200,15 @@ export function createRenderer(canvas) {
     }
     const p = world.paddle;
     const px = p.px + (p.x - p.px) * alpha;
-    const sprite = sprites.paddles[world.mode] ?? sprites.paddles.normal;
-    ctx.drawImage(sprite, px - p.w / 2, p.y, p.w, p.h);
+    if (world.bomb) {
+      // Bomba cargada: pala de fuego, con las llamas cambiando unas 12 veces por segundo.
+      const frames = sprites.firePaddles[world.mode] ?? sprites.firePaddles.normal;
+      const sprite = frames[Math.floor(world.time * 12) % frames.length];
+      ctx.drawImage(sprite, px - p.w / 2, p.y - FLAME, p.w, p.h + FLAME);
+    } else {
+      const sprite = sprites.paddles[world.mode] ?? sprites.paddles.normal;
+      ctx.drawImage(sprite, px - p.w / 2, p.y, p.w, p.h);
+    }
     ctx.fillStyle = PALETTE.ball;
     for (const b of world.balls) {
       const bx = b.px + (b.x - b.px) * alpha;
