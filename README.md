@@ -36,6 +36,12 @@ npx --yes serve . -l 8080
 
 y abre `http://localhost:8080`. Con la tecla `P` o `Esc` se pausa, con las flechas o `A` y `D` se mueve la pala, y con el espacio se lanza la bola (o explota la bomba, si se ha recogido la cápsula `X`).
 
+## Niveles y progreso
+
+El botón «Niveles» del menú muestra un botón por cada nivel fijo. Se pueden jugar los niveles ya superados y el siguiente pendiente; los demás aparecen con candado. El progreso se guarda en el navegador (`arkanoid.v1.progress`) y no va en la copia de seguridad. Empezar desde un nivel da 3 vidas y 0 puntos.
+
+El modo desarrollador (panel de FPS y atajos con Mayús, y todos los niveles abiertos) se activa de forma oculta desde el menú; ya no existe `?debug=1`.
+
 ## Pruebas
 
 ```powershell

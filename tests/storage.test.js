@@ -249,3 +249,25 @@ test('sin localStorage disponible nada lanza', () => {
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: saved });
   }
 });
+
+test('progreso: solo se abren los niveles superados y el siguiente', () => {
+  assert.equal(storage.getCleared(), 0);
+  assert.equal(storage.isLevelUnlocked(1), true);
+  assert.equal(storage.isLevelUnlocked(2), false);
+  storage.markCleared(1);
+  assert.equal(storage.isLevelUnlocked(2), true);
+  assert.equal(storage.isLevelUnlocked(3), false);
+  storage.markCleared(3);
+  storage.markCleared(2); // no retrocede
+  assert.equal(storage.getCleared(), 3);
+  assert.equal(storage.isLevelUnlocked(4), true);
+  assert.equal(storage.isLevelUnlocked(5), false);
+});
+
+test('modo desarrollador: se guarda y se quita', () => {
+  assert.equal(storage.getDevMode(), false);
+  storage.setDevMode(true);
+  assert.equal(storage.getDevMode(), true);
+  storage.setDevMode(false);
+  assert.equal(storage.getDevMode(), false);
+});

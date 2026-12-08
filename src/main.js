@@ -1,11 +1,13 @@
 import { createAudio } from './audio.js';
 import { CONFIG } from './config.js';
 import { createDebug } from './debug.js';
+import { checkDevCode } from './devmode.js';
 import { createEditor } from './editor/editor.js';
 import { createInput } from './input.js';
 import { applyUpdate, forceUpdate, initPwa } from './pwa.js';
 import { createRenderer } from './render.js';
 import { createScenes } from './scenes.js';
+import * as storage from './storage.js';
 import { createUi } from './ui.js';
 import { VERSION } from './version.js';
 
@@ -78,8 +80,51 @@ const unlockAudio = () => audio.unlock();
 window.addEventListener('pointerdown', unlockAudio, { capture: true });
 window.addEventListener('keydown', unlockAudio, { capture: true });
 
-const debug = new URLSearchParams(location.search).get('debug') === '1' ? createDebug(scenes) : null;
-if (debug) window.__scenes = scenes;
+// Modo desarrollador: panel de depuración, atajos y todos los niveles abiertos. Se activa y se
+// desactiva de forma oculta desde el menú y se recuerda en este navegador.
+let debug = null;
+function startDevMode() {
+  if (debug) return;
+  debug = createDebug(scenes);
+  window.__scenes = scenes;
+}
+if (storage.getDevMode()) startDevMode();
+
+const versionLabel = $('version-label');
+const devCode = $('dev-code');
+let devTaps = [];
+versionLabel.addEventListener('click', () => {
+  const now = performance.now();
+  devTaps = devTaps.filter((t) => now - t < 4000);
+  devTaps.push(now);
+  if (devTaps.length < 7) return;
+  devTaps = [];
+  devCode.value = '';
+  devCode.hidden = false;
+  devCode.focus();
+});
+async function submitDevCode() {
+  const ok = await checkDevCode(devCode.value);
+  devCode.value = '';
+  devCode.hidden = true;
+  devCode.blur();
+  if (!ok) return;
+  if (storage.getDevMode()) {
+    storage.setDevMode(false);
+    location.reload();
+  } else {
+    storage.setDevMode(true);
+    startDevMode();
+    ui.toast('Modo desarrollador activado.', 3000);
+  }
+}
+devCode.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitDevCode();
+  else if (e.key === 'Escape') devCode.blur();
+});
+devCode.addEventListener('blur', () => {
+  devCode.hidden = true;
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) scenes.onHidden();

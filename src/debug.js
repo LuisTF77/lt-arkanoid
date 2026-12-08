@@ -3,7 +3,7 @@ import { VERSION } from './version.js';
 
 const CAPSULE_ORDER = ['L', 'E', 'C', 'S', 'D', 'B', 'P', 'X'];
 
-// Panel de depuración (solo con ?debug=1): FPS medios de los últimos 60 s, bolas,
+// Panel de depuración (solo en modo desarrollador): FPS medios de los últimos 60 s, bolas,
 // errores capturados y atajos con Mayús: N saltar nivel, V vidas infinitas, C forzar cápsula.
 export function createDebug(scenes) {
   const state = { errors: 0, infiniteLives: false, capsuleIndex: 0, samples: [], count: 0, windowStart: performance.now() };
