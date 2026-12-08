@@ -59,7 +59,7 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
           go('pause', { game: this });
           return;
         }
-        // Autoplay de depuración (?debug=1, Mayús+B): el bot sustituye a la entrada.
+        // Autoplay del modo desarrollador (Mayús+B): el bot sustituye a la entrada.
         let input = acts;
         if (autoplay) {
           this.bot ??= createBot(this.index + 1);
@@ -74,6 +74,8 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
       finishLevel() {
         const w = this.world;
         const won = w.phase === 'cleared';
+        // Superar un nivel fijo desbloquea el siguiente en la pantalla de niveles.
+        if (won && this.mode === 'std') storage.markCleared(this.index + 1);
         if (this.mode === 'test') {
           go('editor', {});
         } else if (this.mode === 'custom') {
@@ -195,7 +197,7 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
       const game = currentName === 'pause' ? current.game : current;
       go(game.mode === 'test' ? 'editor' : 'menu', {});
     },
-    // Solo para depuración (?debug=1): permite inspeccionar y forzar el estado.
+    // Solo para el modo desarrollador: permite inspeccionar y forzar el estado.
     debugState: () => ({ name: currentName, scene: current }),
     toggleAutoplay() {
       autoplay = !autoplay;

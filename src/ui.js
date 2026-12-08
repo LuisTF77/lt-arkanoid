@@ -1,4 +1,5 @@
 import { CONFIG } from './config.js';
+import { STD_LEVELS } from './levels/std-levels.js';
 import * as storage from './storage.js';
 
 // Interfaz en el DOM: botones del menú, «Mis niveles», aviso de copia, importar y exportar.
@@ -172,6 +173,43 @@ export function createUi({ scenes }) {
   $('set-reset').addEventListener('click', () => {
     storage.setPrefs({ rampAfter: R.afterBounces, rampStep: R.step });
     paintSettings();
+  });
+
+  // Pantalla de niveles: un botón por nivel fijo. Se pueden jugar los superados y el
+  // siguiente pendiente; en modo desarrollador, todos.
+  const levelsPanel = $('levels');
+  const levelsGrid = $('lv-grid');
+  function renderLevels() {
+    levelsGrid.textContent = '';
+    const cleared = storage.getCleared();
+    const dev = storage.getDevMode();
+    for (let n = 1; n <= STD_LEVELS.length; n += 1) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const open = dev || storage.isLevelUnlocked(n);
+      const boss = n === STD_LEVELS.length;
+      b.textContent = open ? String(n) : '\u{1F512}';
+      b.disabled = !open;
+      if (n <= cleared) b.classList.add('done');
+      b.setAttribute('aria-label', `Nivel ${n}${boss ? ' (jefe)' : ''}${open ? '' : ', bloqueado'}`);
+      b.addEventListener('click', () => {
+        levelsPanel.hidden = true;
+        scenes.go('game', { mode: 'std', index: n - 1, score: 0, lives: CONFIG.lives.start });
+      });
+      levelsGrid.appendChild(b);
+    }
+    const next = Math.min(cleared + 1, STD_LEVELS.length);
+    $('lv-note').textContent =
+      cleared >= STD_LEVELS.length
+        ? 'Has superado todos los niveles.'
+        : `Superados: ${cleared} de ${STD_LEVELS.length}. Siguiente: nivel ${next}.`;
+  }
+  $('btn-levels').addEventListener('click', () => {
+    renderLevels();
+    levelsPanel.hidden = false;
+  });
+  $('lv-close').addEventListener('click', () => {
+    levelsPanel.hidden = true;
   });
 
   // Botones del menú.

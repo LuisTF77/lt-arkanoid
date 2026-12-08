@@ -10,6 +10,8 @@ export const KEYS = {
   prefs: 'arkanoid.v1.prefs',
   hi: 'arkanoid.v1.hi',
   backup: 'arkanoid.v1.backup',
+  progress: 'arkanoid.v1.progress',
+  dev: 'arkanoid.v1.dev',
 };
 export const LIMITS = { maxLevels: 200, maxImportBytes: 2_000_000, warnAfterChanges: 5 };
 const CURRENT_VERSION = 1;
@@ -102,6 +104,36 @@ export function getHi() {
 export function setHi(score) {
   if (!(score > getHi())) return false;
   return write(KEYS.hi, score);
+}
+
+// ---------- Progreso en los niveles fijos ----------
+
+// Número del último nivel fijo superado (0 = ninguno). Solo crece.
+export function getCleared() {
+  const { data } = read(KEYS.progress, null);
+  const n = data && typeof data === 'object' ? data.cleared : 0;
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+// Anota que se ha superado el nivel fijo número n (desde 1).
+export function markCleared(n) {
+  if (!Number.isInteger(n) || n <= getCleared()) return false;
+  return write(KEYS.progress, { cleared: n });
+}
+
+// Un nivel fijo (desde 1) se puede jugar si se ha superado el anterior.
+export function isLevelUnlocked(n) {
+  return n === 1 || n <= getCleared() + 1;
+}
+
+// ---------- Modo desarrollador ----------
+
+export function getDevMode() {
+  return read(KEYS.dev, false).data === true;
+}
+
+export function setDevMode(on) {
+  return write(KEYS.dev, on === true);
 }
 
 // ---------- Niveles propios ----------

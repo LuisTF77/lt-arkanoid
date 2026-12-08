@@ -105,7 +105,7 @@
     #ed-status { min-height: 32px; max-width: 520px; text-align: center; font-size: 13px; }
 
     /* Mis niveles y Ajustes */
-    #mylevels, #settings {
+    #mylevels, #settings, #levels {
       position: fixed;
       inset: 0;
       z-index: 8;
@@ -115,7 +115,7 @@
       justify-content: center;
       padding: 12px;
     }
-    #mylevels .panel, #settings .panel {
+    #mylevels .panel, #settings .panel, #levels .panel {
       width: 100%;
       max-width: 520px;
       max-height: 100%;
@@ -126,7 +126,13 @@
       padding: 12px;
       box-sizing: border-box;
     }
-    #mylevels h2, #settings h2 { margin: 0 0 8px; font-size: 18px; }
+    #mylevels h2, #settings h2, #levels h2 { margin: 0 0 8px; font-size: 18px; }
+    #lv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 8px 0 12px; }
+    #lv-grid button { min-height: 48px; padding: 0; font-size: 16px; }
+    #lv-grid button.done { border-color: #4cd964; }
+    #lv-grid button:disabled { opacity: 0.35; border-color: #3a4466; }
+    #lv-note { font-size: 13px; color: #9fb4dc; margin: 0; }
+    #dev-code { width: 140px; min-height: 32px; text-align: center; }
     #settings label { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; font-size: 14px; }
     #settings input { width: 100%; box-sizing: border-box; }
     #settings small { color: #7f8db3; }
@@ -164,6 +170,7 @@
   <div id="menu-extras">
     <div class="row">
       <button id="btn-play" type="button">Jugar</button>
+      <button id="btn-levels" type="button">Niveles</button>
       <button id="btn-mylevels" type="button">Mis niveles</button>
       <button id="btn-editor" type="button">Editor</button>
       <button id="btn-settings" type="button">Ajustes</button>
@@ -174,6 +181,7 @@
       <button id="btn-import" type="button">Importar copia</button>
     </div>
     <div id="version-label"></div>
+    <input id="dev-code" type="password" autocomplete="off" aria-label="Código" hidden>
     <div class="row">
       <button id="btn-update" type="button" hidden>Hay una versión nueva: actualizar</button>
       <button id="btn-force" type="button">Forzar actualización</button>
@@ -212,6 +220,15 @@
       <button id="ed-exit" type="button">Salir</button>
     </div>
     <div id="ed-status" role="status"></div>
+  </div>
+
+  <div id="levels" hidden>
+    <div class="panel">
+      <h2>Niveles</h2>
+      <p id="lv-note"></p>
+      <div id="lv-grid"></div>
+      <button id="lv-close" type="button">Cerrar</button>
+    </div>
   </div>
 
   <div id="mylevels" hidden>

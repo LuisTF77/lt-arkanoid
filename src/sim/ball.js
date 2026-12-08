@@ -1,5 +1,6 @@
 export function createBall(x, y, r) {
-  return { x, y, px: x, py: y, vx: 0, vy: 0, r, speed: 0, stuck: true };
+  // loopBounces: rebotes seguidos sin tocar la pala ni dañar un ladrillo rompible (ver antiLoop).
+  return { x, y, px: x, py: y, vx: 0, vy: 0, r, speed: 0, stuck: true, loopBounces: 0 };
 }
 
 // Cambia el módulo de la velocidad sin cambiar la dirección.
