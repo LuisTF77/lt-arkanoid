@@ -63,7 +63,7 @@ function resolveWalls(ball, ctx) {
     ball.vy = Math.abs(ball.vy);
     hit = true;
   }
-  if (hit) ctx.onWallHit?.();
+  if (hit) ctx.onWallHit?.(ball);
 }
 
 function resolvePaddle(ball, ctx) {
@@ -114,7 +114,7 @@ function resolveBricks(ball, ctx, stats) {
       ball.y = dirY < 0 ? b.y - ball.r : b.y + b.h + ball.r;
       ball.vy = dirY * Math.abs(ball.vy);
     }
-    ctx.onBrickHit?.(b);
+    ctx.onBrickHit?.(b, ball);
   }
   safetyCheck(ball, ctx, stats);
 }

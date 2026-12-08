@@ -28,6 +28,11 @@ export const CONFIG = {
     // `step` px/s en cada rebote, hasta `maxSpeed`. Se puede cambiar en el menú (Ajustes).
     // afterBounces = 0 o step = 0 la desactivan.
     ramp: { afterBounces: 200, step: 1, maxSpeed: 480, maxAfterBounces: 5000, maxStep: 20 },
+    // Anti-bucle: si una bola rebota `bounces` veces seguidas (paredes y ladrillos dorados o que no
+    // daña) sin tocar la pala ni dañar un ladrillo rompible, su dirección gira entre `minDeg` y
+    // `maxDeg` grados, a un lado o al otro al azar. Evita que se quede rebotando para siempre, por
+    // ejemplo entre un dorado y el techo. bounces = 0 lo desactiva.
+    antiLoop: { bounces: 20, minDeg: 10, maxDeg: 25 },
   },
   lives: { start: 3, max: 6 },
   points: {
