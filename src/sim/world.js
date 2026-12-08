@@ -53,11 +53,17 @@ export function createWorld(level, opts = {}) {
     paddle: world.paddle,
     maxSubstepPx: CONFIG.ball.maxSubstepPx,
     maxAngleDeg: CONFIG.paddle.maxAngleDeg,
-    onBrickHit: (brick) => damageBrick(world, brick, 'ball'),
+    onBrickHit: (brick, ball) => {
+      // Dañar un ladrillo rompible cuenta como avance; un dorado, como rebote sin avance.
+      if (brick.destructible) resetLoop(ball);
+      else countLoop(world, ball);
+      damageBrick(world, brick, 'ball');
+    },
     onPaddleHit: (ball) => onPaddleHit(world, ball),
-    onWallHit: () => {
+    onWallHit: (ball) => {
       world.events.push({ type: 'wallHit' });
       countBounce(world);
+      countLoop(world, ball);
     },
   };
   return world;
@@ -83,6 +89,45 @@ function countBounce(world) {
   }
 }
 
+// Anti-bucle (CONFIG.ball.antiLoop). Cada bola cuenta sus rebotes seguidos sin tocar la pala ni dañar
+// un ladrillo rompible. Al llegar al límite, su dirección gira unos grados (sin cambiar la velocidad)
+// para sacarla de trayectorias que se repiten, como un dorado y el techo.
+function resetLoop(ball) {
+  if (ball) ball.loopBounces = 0;
+}
+
+function countLoop(world, ball) {
+  const { bounces, minDeg, maxDeg } = CONFIG.ball.antiLoop;
+  if (!ball || bounces <= 0) return;
+  ball.loopBounces = (ball.loopBounces ?? 0) + 1;
+  if (ball.loopBounces < bounces) return;
+  ball.loopBounces = 0;
+  const side = world.rng() < 0.5 ? -1 : 1;
+  const deg = minDeg + (maxDeg - minDeg) * world.rng();
+  nudgeBall(ball, side * deg);
+  world.events.push({ type: 'antiLoop' });
+}
+
+// Gira la dirección de la bola `deg` grados, sin dejarla demasiado horizontal ni cambiar el sentido
+// vertical (si iba hacia abajo, sigue hacia abajo).
+export function nudgeBall(ball, deg) {
+  const speed = Math.hypot(ball.vx, ball.vy);
+  if (speed === 0) return;
+  const a = (deg * Math.PI) / 180;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  let vx = ball.vx * cos - ball.vy * sin;
+  let vy = ball.vx * sin + ball.vy * cos;
+  const down = ball.vy >= 0;
+  const minVy = speed * CONFIG.paddle.minVerticalRatio;
+  if (Math.abs(vy) < minVy || (vy >= 0) !== down) {
+    vy = down ? minVy : -minVy;
+    vx = Math.sign(vx || 1) * Math.sqrt(speed * speed - vy * vy);
+  }
+  ball.vx = vx;
+  ball.vy = vy;
+}
+
 // ¿La bola está acelerando por los rebotes?
 export function isRamping(world) {
   const { after, step: inc } = world.ramp;
@@ -91,6 +136,7 @@ export function isRamping(world) {
 
 function onPaddleHit(world, ball) {
   world.events.push({ type: 'paddleHit' });
+  resetLoop(ball);
   countBounce(world);
   // Atrapar: la bola se queda pegada a la pala hasta que se lance.
   if (world.mode === 'C') {
