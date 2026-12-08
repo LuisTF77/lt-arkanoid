@@ -1,7 +1,7 @@
 // Modo desarrollador oculto. El código no está en el repositorio: solo su huella SHA-256.
 // Para cambiarlo, calcula la huella de `lt-arkanoid:` + código nuevo en minúsculas
 // (por ejemplo con `node -e` y crypto.createHash('sha256')) y sustituye CODE_HASH.
-const CODE_HASH = 'f242e0a01dd340bcfcf9441e28196d71a34e1eb8a604c2249b01808765956ba5';
+const CODE_HASH = '7ef138448dfe9d88f7e5ab8707ef34e8843b2b94bead0b48b7f0f4351d0709a0';
 
 export function normalizeCode(code) {
   return String(code ?? '').trim().toLowerCase();
