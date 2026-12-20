@@ -19,7 +19,8 @@ export const BRICK_TYPES = {
 export function silverHits(levelNumber) {
   if (levelNumber <= 7) return 2;
   if (levelNumber <= 15) return 3;
-  return 4;
+  if (levelNumber <= 30) return 4;
+  return 5;
 }
 
 export function createBricks(level, levelNumber = 1) {

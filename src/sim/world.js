@@ -4,10 +4,18 @@ import { createBricks, hitBrick } from './bricks.js';
 import { clearEffects, detonateBomb, fireLaser, spawnCapsule, updateBullets, updateCapsules, updateExplosions } from './capsules.js';
 import { moveBall } from './collision.js';
 import { collideBallsWithEnemies, createEnemyState, killEnemyAt, updateEnemies } from './enemies.js';
-import { collideBallsWithBoss, createBoss, hitBossWithBullet, updateBoss } from './boss.js';
+import { bossConfigFor, collideBallsWithBoss, createBoss, hitBossWithBullet, updateBoss } from './boss.js';
 import { createPaddle, movePaddle } from './paddle.js';
 import { createRng } from './rng.js';
 import { addScore, completeLevel, nextExtraAfter } from './rules.js';
+
+// Velocidad con la que sale la bola en un nivel fijo (los niveles propios usan el 1).
+export function launchSpeedFor(levelNumber) {
+  const B = CONFIG.ball;
+  const L = B.levelSpeed;
+  if (levelNumber < L.from) return B.speedStart;
+  return Math.min(L.max, B.speedStart + (levelNumber - L.from + 1) * L.step);
+}
 
 // Estado de una partida en un nivel. No usa DOM, canvas ni audio.
 export function createWorld(level, opts = {}) {
@@ -23,7 +31,9 @@ export function createWorld(level, opts = {}) {
     bullets: [],
     enemies: [],
     enemyState: createEnemyState(),
-    boss: level.objective === 'boss' ? createBoss() : null,
+    boss: level.objective === 'boss' ? createBoss(bossConfigFor(level)) : null,
+    // Velocidad de salida de la bola: sube en los niveles de la segunda parte.
+    speedStart: launchSpeedFor(levelNumber),
     mode: null, // null | 'L' | 'E' | 'C'
     slow: 0,
     bomb: false, // cápsula X cargada: explota al pulsar lanzar
@@ -180,7 +190,7 @@ function releaseStuckBalls(world) {
   for (const b of world.balls) {
     if (!b.stuck) continue;
     const offset = Math.max(-1, Math.min(1, b.stickDx / half));
-    launchBall(b, b.speed || CONFIG.ball.speedStart, offset * maxAngle);
+    launchBall(b, b.speed || world.speedStart, offset * maxAngle);
   }
 }
 
@@ -221,7 +231,7 @@ export function step(world, input, dt) {
       b.y = world.paddle.y - b.r;
     }
     if (input?.launch) {
-      for (const b of world.balls) launchBall(b, CONFIG.ball.speedStart, CONFIG.ball.launchAngleDeg);
+      for (const b of world.balls) launchBall(b, world.speedStart, CONFIG.ball.launchAngleDeg);
       world.phase = 'playing';
     }
     return events;

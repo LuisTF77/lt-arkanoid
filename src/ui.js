@@ -187,10 +187,11 @@ export function createUi({ scenes }) {
       const b = document.createElement('button');
       b.type = 'button';
       const open = dev || storage.isLevelUnlocked(n);
-      const boss = n === STD_LEVELS.length;
+      const boss = STD_LEVELS[n - 1].objective === 'boss';
       b.textContent = open ? String(n) : '\u{1F512}';
       b.disabled = !open;
       if (n <= cleared) b.classList.add('done');
+      if (boss) b.classList.add('boss');
       b.setAttribute('aria-label', `Nivel ${n}${boss ? ' (jefe)' : ''}${open ? '' : ', bloqueado'}`);
       b.addEventListener('click', () => {
         levelsPanel.hidden = true;

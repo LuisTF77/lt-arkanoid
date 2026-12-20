@@ -29,7 +29,7 @@ Este documento reúne los valores, las reglas y los formatos que el diseño deja
 | Pala | 32 px normal, 48 px expandida, 32 px con láser |
 | Velocidad máxima de la pala (teclado) | 220 px/s |
 | Bola: radio | 3 px |
-| Bola: velocidad inicial | 120 px/s |
+| Bola: velocidad inicial | 120 px/s; desde el nivel 21, 2 px/s más por nivel (hasta 160) |
 | Bola: velocidad máxima | 300 px/s |
 | Bola: aceleración | +8 px/s cada 10 ladrillos golpeados, hasta el máximo |
 | Bola: aceleración por rebotes | Tras 200 rebotes (paredes, pala y ladrillos, contados desde que se lanza la bola), la bola gana 1 px/s en cada rebote, hasta 480 px/s. Se reinicia al perder una vida. El número de rebotes (0 a 5000, 0 = nunca) y el aumento (0 a 20 px/s, 0 = nada) se configuran en Ajustes del menú y se guardan en `arkanoid.v1.prefs` (`rampAfter`, `rampStep`) |
@@ -57,7 +57,7 @@ Este documento reúne los valores, las reglas y los formatos que el diseño deja
 | Azul | `b` | 1 | 100 |
 | Magenta | `m` | 1 | 110 |
 | Amarillo | `y` | 1 | 120 |
-| Plateado | `s` | 2 en niveles 1-7, 3 en 8-15, 4 en 16-20 | 50 × número de nivel |
+| Plateado | `s` | 2 en niveles 1-7, 3 en 8-15, 4 en 16-30, 5 en 31-40 | 50 × número de nivel |
 | Dorado | `G` | indestructible | 0 |
 
 *   **Vidas iniciales:** 3. **Tope de vidas:** 6.
@@ -112,10 +112,30 @@ Las cápsulas se definen **en el nivel**, por ladrillo. No hay azar en tiempo de
 *   **Nivel 20:** incluye dos columnas de ladrillos plateados laterales (filas 7 a 11) que protegen los flancos del jefe, y dos cápsulas de vida extra.
 *   **Ajuste (hito 6):** los valores iniciales de esta tabla (1, 2 y 3 proyectiles separados 24 px, a 70 px/s, cada 3,0, 2,2 y 1,6 s) los vencía el bot de pruebas en solo el 22 % de las partidas, una vez corregido el hueco bajo el techo. Una primera versión más fácil (proyectiles a 55 px/s; 1, 1 y 2 proyectiles; cada 3,2, 2,6 y 2,2 s) lo dejaba en torno al 80 %. Los valores actuales, pedidos más difíciles por el autor, lo dejan en torno al 58 % (100 partidas del bot).
 
+## 6 bis. Jefe final del nivel 40
+
+Mismas reglas que el jefe del nivel 20 salvo lo que cambia aquí. Valores en `CONFIG.bossFinal`.
+
+*   **Vida total:** 50 golpes de bola. Una bala del láser vale 1 golpe cada 6 balas.
+*   **Tamaño:** 56 × 32 px, también tocando el techo. Aspecto distinto: cuernos, tres ojos y mandíbula dentada.
+*   **Fases por vida restante:**
+
+| Fase | Vida restante | Velocidad lateral | Intervalo de disparo | Proyectiles por disparo | Velocidad del proyectil | Dirigido |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 38 o más | 45 px/s | 2,6 s | 2 | 65 px/s | No |
+| 2 | de 25 a 37 | 60 px/s | 2,2 s | 2 | 70 px/s | Sí |
+| 3 | de 12 a 24 | 80 px/s | 2,0 s | 2 | 75 px/s | Sí |
+| 4 | menos de 12 | 95 px/s | 1,7 s | 3 | 80 px/s | Sí |
+
+*   **Disparo dirigido:** el proyectil de la ráfaga más cercano a la pala sale hacia donde está la pala en ese momento, con una pendiente máxima de 0,4 px en horizontal por px en vertical. Toda la ráfaga lleva la misma dirección, así que el hueco de 40 px entre proyectiles se mantiene.
+*   **Derrota:** animación de 2,5 s, 100 000 puntos y pantalla de fin de juego.
+*   **Nivel 40:** columnas de plateados con dorados en los flancos, tres enemigos como máximo, dos cápsulas de vida extra.
+*   **Ajuste:** el bot de pruebas, que esquiva peor que una persona, lo vence en unas 4 de 20 partidas empezando con 5 vidas (el jefe del 20, en unas 12 de 20 con 3 vidas).
+
 ## 7. Escenas y flujo de juego
 
 *   **Lista única de escenas:** `menu`, `levelSelect`, `game`, `pause`, `gameOver`, `ending`, `editor`, `test`.
-*   **Progresión:** los niveles `std-01` a `std-20` se juegan en orden. Al derrotar al jefe, `ending`. Los niveles propios **no** continúan tras el 20: se juegan desde "Mis niveles", cada uno por separado.
+*   **Progresión:** los niveles `std-01` a `std-40` se juegan en orden. Al derrotar al jefe del 20 se sigue en el 21; al derrotar al jefe final del 40, `ending`. Los niveles propios **no** continúan tras el 40: se juegan desde "Mis niveles", cada uno por separado.
 *   **Mis niveles:** ordenados por `createdAt` ascendente.
 *   **Probar:** el editor pasa el nivel sin guardar a la escena `test` en memoria. En `test` no se guardan puntos ni récord, y las vidas son infinitas. Al terminar o salir, se vuelve al editor con el contenido intacto.
 *   **Perder todas las vidas:** `gameOver` y vuelta al menú. No hay continuar.
@@ -139,7 +159,7 @@ Las cápsulas se definen **en el nivel**, por ladrillo. No hay azar en tiempo de
 
 *   **`cells`:** una cadena de 13 caracteres por fila. `.` es vacío, y los códigos de la sección 3 son los ladrillos.
 *   **`capsules`:** clave `"fila,columna"` y código de la sección 4. Solo en ladrillos destruibles.
-*   **`objective`:** `"clear"` o `"boss"`. Solo `std-20` puede ser `"boss"`. El validador rechaza `"boss"` en niveles `usr-`.
+*   **`objective`:** `"clear"` o `"boss"`. Solo `std-20` y `std-40` pueden ser `"boss"`. El validador rechaza `"boss"` en niveles `usr-`.
 *   **`createdAt`:** solo en niveles `usr-`.
 *   **Validador:**
     1.  Tipos, longitudes y códigos válidos.
@@ -148,7 +168,7 @@ Las cápsulas se definen **en el nivel**, por ladrillo. No hay azar en tiempo de
     4.  Cápsulas solo sobre ladrillos destruibles.
 *   **Migraciones:** `version` aumenta con cada cambio incompatible. Solo hay migraciones hacia delante.
 
-## 9. Los 20 niveles fijos
+## 9. Los 40 niveles fijos
 
 Diseños propios, sin copiar los del arcade. Cada nivel se valida con el validador de la sección 8.
 
@@ -176,6 +196,33 @@ Diseños propios, sin copiar los del arcade. Cada nivel se valida con el validad
 | 20 | 20 (flancos plateados) | 20 | 0 | 2 | Jefe |
 
 Cada nivel reparte entre 2 y 6 cápsulas, con al menos una de las siete del arcade en los niveles 1-5. La bomba (`X`), propia de esta versión, aparece en los niveles 4, 8, 11, 14 y 17.
+
+**Segunda parte (21 a 40).** Más plateados y dorados, tres enemigos en todos los niveles, la bola sale más rápida en cada nivel y los plateados aguantan 4 golpes hasta el 30 y 5 desde el 31. Ladrillos contados con los plateados, sin los dorados.
+
+| Nivel | Ladrillos | Plateados | Dorados | Enemigos (máx.) | Motivo |
+| --- | --- | --- | --- | --- | --- |
+| 21 | 71 | 26 | 3 | 3 | Colmena |
+| 22 | 58 | 6 | 14 | 3 | Cuadrícula |
+| 23 | 39 | 24 | 3 | 3 | Diamantes |
+| 24 | 78 | 26 | 17 | 3 | Persianas |
+| 25 | 48 | 11 | 24 | 3 | Pinza |
+| 26 | 80 | 30 | 16 | 3 | Cuevas |
+| 27 | 78 | 26 | 26 | 3 | Murallas |
+| 28 | 71 | 34 | 9 | 3 | Calavera |
+| 29 | 56 | 24 | 14 | 3 | Engranaje |
+| 30 | 52 | 26 | 26 | 3 | Tablero dorado |
+| 31 | 65 | 20 | 16 | 3 | Remolino |
+| 32 | 75 | 38 | 20 | 3 | Fortín doble |
+| 33 | 70 | 21 | 24 | 3 | Cascada |
+| 34 | 66 | 28 | 16 | 3 | Ojo |
+| 35 | 63 | 38 | 35 | 3 | Rejas |
+| 36 | 77 | 40 | 32 | 3 | Bastión |
+| 37 | 81 | 34 | 24 | 3 | Tormenta |
+| 38 | 74 | 56 | 37 | 3 | Ciudadela |
+| 39 | 117 | 39 | 20 | 3 | Muro final |
+| 40 | 16 (flancos plateados) | 16 | 4 | 3 | Jefe final |
+
+La bomba aparece en los niveles 22, 26, 28, 31, 33, 35, 37, 38 y 39.
 
 ## 10. Entrada
 
@@ -222,8 +269,8 @@ Cada nivel reparte entre 2 y 6 cápsulas, con al menos una de las siete del arca
 
 ## 14. Verificación
 
-*   **Pruebas de Node (`node --test`):** colisiones, validador (los 20 niveles fijos y casos inválidos), cápsulas, jefe, almacenamiento (con `localStorage` simulado), precaché y versión.
-*   **Bot de humo:** con la semilla fija, el bot recorre los niveles 1 a 19 y el jefe. Pasa si no hay excepciones, ningún nivel supera 600 s de tiempo simulado (72 000 pasos), y el bot destruye todos los ladrillos destruibles de cada nivel de la lista. Si falla, el test informa qué nivel y por qué.
+*   **Pruebas de Node (`node --test`):** colisiones, validador (los 40 niveles fijos y casos inválidos), cápsulas, jefe, almacenamiento (con `localStorage` simulado), precaché y versión.
+*   **Bot de humo:** con la semilla fija, el bot recorre los niveles sin jefe (1 a 19 y 21 a 39) y los dos jefes. Pasa si no hay excepciones, ningún nivel supera 600 s de tiempo simulado (72 000 pasos), y el bot destruye todos los ladrillos destruibles de cada nivel de la lista. Si falla, el test informa qué nivel y por qué.
 *   **Consola sin errores:** se mide con el contador de errores del panel `?debug=1`. Se comprueba jugando los niveles 1, 10 y 20 en el PC y en el móvil.
 *   **60 fps:** el panel `?debug=1` muestra los fps medios de los últimos 60 s. Pasa con 55 fps o más de media en una partida de 5 minutos en el móvil del autor. El modelo del móvil se anota en el README al probar.
-*   **Prueba manual en el móvil:** (1) abrir la dirección de Netlify en el navegador del móvil, (2) instalar la PWA, (3) jugar el nivel 1 con el dedo, (4) pausar al cambiar de aplicación y volver, (5) exportar niveles en el PC e importarlos en el móvil, (6) desconectar la red y abrir la PWA instalada.
+*   **Prueba manual en el móvil:** (1) abrir `https://www.luistf.com/arkanoid/` en el navegador del móvil, (2) instalar la PWA, (3) jugar el nivel 1 con el dedo, (4) pausar al cambiar de aplicación y volver, (5) exportar niveles en el PC e importarlos en el móvil, (6) desconectar la red y abrir la PWA instalada.

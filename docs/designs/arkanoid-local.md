@@ -77,7 +77,7 @@ La solución es una web estática con una simulación determinista de paso fijo,
 
 *   **Colisiones:** paso fijo con subpasos, límite de velocidad de la bola y una comprobación de seguridad. Un solo modelo, sin barrido continuo: la regla de elección entre varios ladrillos y el desempate están en la sección 2 de la especificación. Un test fija que la comprobación de seguridad no actúa en los rebotes normales.
 *   **Almacenamiento:** `localStorage` con copia de seguridad en archivo. La aplicación muestra un aviso para exportar un JSON tras 5 cambios, y muestra la fecha de la última copia. Claves y política de importación en la sección 11 de la especificación.
-*   **Hosting:** Netlify, con un nombre de sitio fijo.
+*   **Hosting:** Netlify, con un nombre de sitio fijo. (Actualizado el 20/12/2026: ya no se usa Netlify; se publica solo en `https://www.luistf.com/arkanoid/`, en Blumhost. Ver el README.)
 *   **Jefe y editor:** jefe móvil con tres fases y editor que también funciona con toque.
 *   **Verificación del E2E:** sin navegador sin interfaz. La verificación es el bot de humo en Node, el contador de errores y los fps del panel `?debug=1`, y la prueba manual en el PC y el móvil.
 

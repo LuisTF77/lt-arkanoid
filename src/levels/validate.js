@@ -8,6 +8,7 @@ import {
   LEVEL_VERSION,
   OBJECTIVES,
   ROWS,
+  BOSS_LEVEL_IDS,
   STD_ID,
   USR_ID,
 } from './schema.js';
@@ -22,7 +23,7 @@ export function validateLevel(level) {
   if (level.version !== LEVEL_VERSION) fail(`version debe ser ${LEVEL_VERSION}`);
   const isStd = typeof level.id === 'string' && STD_ID.test(level.id);
   const isUsr = typeof level.id === 'string' && USR_ID.test(level.id);
-  if (!isStd && !isUsr) fail('id inválido: use std-01..std-20 o usr-<uuid>');
+  if (!isStd && !isUsr) fail('id inválido: use std-01..std-40 o usr-<uuid>');
   if (typeof level.name !== 'string' || level.name.length === 0 || level.name.length > 40) {
     fail('name debe ser un texto de 1 a 40 caracteres');
   }
@@ -30,7 +31,7 @@ export function validateLevel(level) {
   if (level.cols !== COLS || level.rows !== ROWS) fail(`la rejilla debe ser ${COLS} x ${ROWS}`);
 
   if (!OBJECTIVES.includes(level.objective)) fail('objective debe ser clear o boss');
-  if (level.objective === 'boss' && level.id !== 'std-20') fail('solo std-20 puede tener el objetivo boss');
+  if (level.objective === 'boss' && !BOSS_LEVEL_IDS.includes(level.id)) fail('solo std-20 y std-40 pueden tener el objetivo boss');
 
   const cells = level.cells;
   let cellsOk = Array.isArray(cells) && cells.length === ROWS;

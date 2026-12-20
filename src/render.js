@@ -79,43 +79,68 @@ export function createRenderer(canvas) {
     if (effects.length) text(effects.join('  '), 12, 246, { color: '#7f8db3' });
   }
 
-  const BOSS_COLORS = ['#7f8db3', '#ff9f43', '#ff5d5d'];
-
   function drawBoss(boss, world, alpha) {
     if (boss.state === 'dead') return;
+    const cfg = boss.cfg;
+    const final = cfg.kind === 'final';
     const x = boss.px + (boss.x - boss.px) * alpha;
     const y = boss.py + (boss.y - boss.py) * alpha;
-    const phase = Math.max(0, bossPhase(boss.hp));
+    const phase = Math.max(0, bossPhase(boss.hp, cfg));
+    const lastPhase = phase === cfg.phases.length - 1;
     // Parpadea tras un golpe y tiembla al morir.
     const flash = boss.invuln > 0 && Math.floor(world.time * 30) % 2 === 0;
     const shake = boss.state === 'dying' ? Math.sin(world.time * 80) * 2 : 0;
     ctx.save();
     ctx.translate(x + shake, y);
-    if (boss.state === 'dying') ctx.globalAlpha = 1 - Math.min(1, boss.dyingT / CONFIG.boss.dyingSeconds) * 0.6;
+    if (boss.state === 'dying') ctx.globalAlpha = 1 - Math.min(1, boss.dyingT / cfg.dyingSeconds) * 0.6;
     const w = boss.w;
     const h = boss.h;
     const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-    grad.addColorStop(0, flash ? '#ffffff' : BOSS_COLORS[phase]);
-    grad.addColorStop(1, '#1b2447');
+    grad.addColorStop(0, flash ? '#ffffff' : cfg.colors[phase]);
+    grad.addColorStop(1, final ? '#2a0f3a' : '#1b2447');
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+    if (final) {
+      // Jefe final: cuerpo con cuernos y mandíbula dentada.
+      ctx.moveTo(-w / 2, -h / 2);
+      ctx.lineTo(-w / 2 + 8, -h / 2 + 6);
+      ctx.lineTo(w / 2 - 8, -h / 2 + 6);
+      ctx.lineTo(w / 2, -h / 2);
+      ctx.lineTo(w / 2 - 2, h / 2 - 6);
+      for (let i = 0; i < 6; i++) {
+        const tx = w / 2 - 6 - i * ((w - 12) / 5);
+        ctx.lineTo(tx + 3, h / 2 - 6);
+        ctx.lineTo(tx, h / 2);
+      }
+      ctx.lineTo(-w / 2 + 2, h / 2 - 6);
+      ctx.closePath();
+    } else {
+      ctx.roundRect(-w / 2, -h / 2, w, h, 6);
+    }
     ctx.fill();
     ctx.strokeStyle = '#e8eefc';
     ctx.lineWidth = 1;
     ctx.stroke();
-    // Ojos y boca.
     ctx.fillStyle = '#0b0f1f';
-    ctx.fillRect(-14, -6, 8, 8);
-    ctx.fillRect(6, -6, 8, 8);
-    ctx.fillStyle = phase === 2 ? '#ff5d5d' : '#e8eefc';
-    ctx.fillRect(-12, -4, 4, 4);
-    ctx.fillRect(8, -4, 4, 4);
-    ctx.fillStyle = '#0b0f1f';
-    ctx.fillRect(-12, 8, 24, 4);
+    const eye = lastPhase ? '#ff5d5d' : final ? '#ffd83d' : '#e8eefc';
+    if (final) {
+      // Tres ojos.
+      for (const ex of [-18, -4, 10]) ctx.fillRect(ex, -4, 8, 8);
+      ctx.fillStyle = eye;
+      for (const ex of [-16, -2, 12]) ctx.fillRect(ex, -2, 4, 4);
+    } else {
+      // Ojos y boca.
+      ctx.fillRect(-14, -6, 8, 8);
+      ctx.fillRect(6, -6, 8, 8);
+      ctx.fillStyle = eye;
+      ctx.fillRect(-12, -4, 4, 4);
+      ctx.fillRect(8, -4, 4, 4);
+      ctx.fillStyle = '#0b0f1f';
+      ctx.fillRect(-12, 8, 24, 4);
+    }
     ctx.restore();
 
-    ctx.fillStyle = '#ff5d5d';
+    ctx.fillStyle = final ? '#ff6bd6' : '#ff5d5d';
     for (const s of boss.shots) {
       ctx.beginPath();
       ctx.arc(s.x, s.y, 3, 0, Math.PI * 2);
@@ -127,7 +152,7 @@ export function createRenderer(canvas) {
     const total = V.width - 16;
     ctx.fillStyle = '#1b2447';
     ctx.fillRect(8, 12, total, 3);
-    ctx.fillStyle = BOSS_COLORS[Math.max(0, bossPhase(boss.hp))];
+    ctx.fillStyle = boss.cfg.colors[Math.max(0, bossPhase(boss.hp, boss.cfg))];
     ctx.fillRect(8, 12, (total * Math.max(0, boss.hp)) / boss.maxHp, 3);
   }
 
