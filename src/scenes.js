@@ -26,7 +26,7 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
         renderer.text('Toca o pulsa ESPACIO', V.width / 2, 100, { align: 'center' });
         renderer.text('para empezar', V.width / 2, 112, { align: 'center' });
         renderer.text(`Récord: ${storage.getHi()}`, V.width / 2, 135, { align: 'center', color: '#ffd83d' });
-        renderer.text(`${STD_LEVELS.length} niveles + jefe + los tuyos`, V.width / 2, 152, {
+        renderer.text(`${STD_LEVELS.length} niveles, 2 jefes y los tuyos`, V.width / 2, 152, {
           align: 'center',
           color: '#7f8db3',
         });
@@ -137,7 +137,7 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
       },
     },
 
-    // Final del juego: tras derrotar al jefe del nivel 20.
+    // Final del juego: tras derrotar al jefe final del último nivel.
     ending: {
       enter(params) {
         this.params = params;
@@ -150,8 +150,8 @@ export function createScenes({ renderer, audio, onSceneChange, hooks }) {
       draw() {
         const { score, record } = this.params;
         renderer.text('¡ENHORABUENA!', V.width / 2, 70, { align: 'center', size: 18, color: '#ffd83d' });
-        renderer.text('Has derrotado al jefe', V.width / 2, 100, { align: 'center' });
-        renderer.text('y completado los 20 niveles', V.width / 2, 112, { align: 'center' });
+        renderer.text('Has derrotado al jefe final', V.width / 2, 100, { align: 'center' });
+        renderer.text(`y completado los ${STD_LEVELS.length} niveles`, V.width / 2, 112, { align: 'center' });
         renderer.text(`Puntos: ${score}`, V.width / 2, 140, { align: 'center' });
         renderer.text(record ? '¡Nuevo récord!' : `Récord: ${storage.getHi()}`, V.width / 2, 156, {
           align: 'center',

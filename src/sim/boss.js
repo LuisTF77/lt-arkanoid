@@ -1,18 +1,24 @@
 import { CONFIG } from '../config.js';
 import { addScore, completeLevel } from './rules.js';
 
-// Jefe del nivel 20: una entidad con tres fases según la vida restante.
-// Reglas y valores: especificación, sección 6.
-const B = CONFIG.boss;
+// Jefes de los niveles 20 y 40: una entidad con varias fases según la vida restante.
+// Reglas y valores: especificación, sección 6. Cada jefe usa su propia configuración.
 
-// Índice de fase (0, 1 o 2) para una vida restante.
-export function bossPhase(hp) {
-  return B.phases.findIndex((p) => hp >= p.minHp);
+// Configuración del jefe de un nivel: el 40 tiene el jefe final; el resto, el del nivel 20.
+export function bossConfigFor(level) {
+  return level?.id === 'std-40' ? CONFIG.bossFinal : CONFIG.boss;
 }
 
-export function createBoss() {
+// Índice de fase (de 0 en adelante) para una vida restante.
+export function bossPhase(hp, cfg = CONFIG.boss) {
+  return cfg.phases.findIndex((p) => hp >= p.minHp);
+}
+
+export function createBoss(cfg = CONFIG.boss) {
+  const B = cfg;
   const x = (CONFIG.field.left + CONFIG.field.right) / 2;
   return {
+    cfg: B,
     x,
     y: B.y,
     px: x,
@@ -36,7 +42,7 @@ function damage(world, events) {
   const b = world.boss;
   if (!b || b.state !== 'alive' || b.invuln > 0) return false;
   b.hp -= 1;
-  b.invuln = B.invulnSeconds;
+  b.invuln = b.cfg.invulnSeconds;
   events.push({ type: 'bossHit', hp: b.hp });
   if (b.hp <= 0) {
     b.state = 'dying';
@@ -75,13 +81,13 @@ export function collideBallsWithBoss(world, events) {
   }
 }
 
-// Una bala del láser en (x, y). Cada 4 balas valen un golpe. Devuelve true si la bala se consume.
+// Una bala del láser en (x, y). Cada `laserBulletsPerHit` balas valen un golpe. Devuelve true si la bala se consume.
 export function hitBossWithBullet(world, x, y, events) {
   const b = world.boss;
   if (!b || b.state !== 'alive') return false;
   if (Math.abs(x - b.x) >= b.w / 2 || Math.abs(y - b.y) >= b.h / 2) return false;
   b.laserHits += 1;
-  if (b.laserHits >= B.laserBulletsPerHit) {
+  if (b.laserHits >= b.cfg.laserBulletsPerHit) {
     b.laserHits = 0;
     damage(world, events);
   }
@@ -92,6 +98,7 @@ export function hitBossWithBullet(world, x, y, events) {
 export function updateBoss(world, dt, events) {
   const b = world.boss;
   if (!b) return { hitPaddle: false };
+  const B = b.cfg;
   const F = CONFIG.field;
   b.px = b.x;
   b.py = b.y;
@@ -109,7 +116,7 @@ export function updateBoss(world, dt, events) {
   }
   if (b.state === 'dead') return { hitPaddle: false };
 
-  const phase = B.phases[bossPhase(b.hp)];
+  const phase = B.phases[bossPhase(b.hp, B)];
   b.x += b.dir * phase.speedX * dt;
   const minX = F.left + b.w / 2;
   const maxX = F.right - b.w / 2;
@@ -124,10 +131,20 @@ export function updateBoss(world, dt, events) {
   b.shotTimer -= dt;
   if (b.shotTimer <= 0) {
     b.shotTimer = phase.interval;
-    for (let i = 0; i < phase.shots; i++) {
-      const offset = (i - (phase.shots - 1) / 2) * B.shotSpacing;
-      b.shots.push({ x: b.x + offset, y: b.y + b.h / 2 });
+    const vy = phase.shotSpeed ?? B.shotSpeed;
+    const y = b.y + b.h / 2;
+    const offsets = [];
+    for (let i = 0; i < phase.shots; i++) offsets.push((i - (phase.shots - 1) / 2) * B.shotSpacing);
+    // Disparo dirigido: el proyectil más cercano a la pala apunta a donde está ahora, con la
+    // pendiente limitada. Toda la ráfaga lleva la misma dirección, así que los huecos se mantienen.
+    let vx = 0;
+    if (phase.aimed) {
+      const px = world.paddle.x;
+      const near = offsets.reduce((best, o) => (Math.abs(b.x + o - px) < Math.abs(b.x + best - px) ? o : best));
+      const slope = (px - (b.x + near)) / Math.max(1, world.paddle.y - y);
+      vx = Math.max(-B.maxAimSlope, Math.min(B.maxAimSlope, slope)) * vy;
     }
+    for (const offset of offsets) b.shots.push({ x: b.x + offset, y, vx, vy });
     events.push({ type: 'bossShot' });
   }
 
@@ -135,14 +152,15 @@ export function updateBoss(world, dt, events) {
   const keep = [];
   let hitPaddle = false;
   for (const s of b.shots) {
-    s.y += B.shotSpeed * dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
     const overlapsX = Math.abs(s.x - p.x) < p.w / 2 + 2;
     const overlapsY = s.y + 4 >= p.y && s.y - 4 <= p.y + p.h;
     if (overlapsX && overlapsY) {
       hitPaddle = true;
       continue;
     }
-    if (s.y - 4 > F.bottom) continue;
+    if (s.y - 4 > F.bottom || s.x < F.left - 4 || s.x > F.right + 4) continue;
     keep.push(s);
   }
   b.shots = keep;

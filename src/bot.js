@@ -68,9 +68,12 @@ export function createBot(seed = 1) {
     if (!boss || boss.shots.length === 0) return desired;
     const F = CONFIG.field;
     const p = world.paddle;
-    const speed = CONFIG.boss.shotSpeed;
     const threats = boss.shots
-      .map((s) => ({ x: s.x, t: (p.y - s.y) / speed }))
+      .map((s) => {
+        const t = (p.y - s.y) / s.vy;
+        // Los disparos dirigidos del jefe final también se mueven en horizontal.
+        return { x: s.x + s.vx * Math.max(0, t), t };
+      })
       // Un proyectil sigue tocando la fila de la pala hasta unos 0,3 s después de pasar por ella.
       .filter((s) => s.t > -0.5 && s.t < 1.6);
     if (threats.length === 0) return desired;

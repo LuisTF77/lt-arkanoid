@@ -24,6 +24,8 @@ export const CONFIG = {
     accelEveryHits: 10,
     maxSubstepPx: 4,
     launchAngleDeg: 15,
+    // Desde el nivel `from`, la bola sale `step` px/s más rápida por cada nivel, hasta `max`.
+    levelSpeed: { from: 21, step: 2, max: 160 },
     // Aceleración por rebotes: tras `afterBounces` rebotes (paredes, pala y ladrillos) la bola gana
     // `step` px/s en cada rebote, hasta `maxSpeed`. Se puede cambiar en el menú (Ajustes).
     // afterBounces = 0 o step = 0 la desactivan.
@@ -75,6 +77,32 @@ export const CONFIG = {
       { minHp: 12, speedX: 60, interval: 2.2, shots: 2 },
       { minHp: 0, speedX: 80, interval: 1.8, shots: 2 },
     ],
+    colors: ['#7f8db3', '#ff9f43', '#ff5d5d'],
+  },
+  // Jefe final del nivel 40: más vida, cuatro fases, más rápido y, desde la segunda fase,
+  // disparos dirigidos hacia donde está la pala. Toda la ráfaga lleva la misma dirección,
+  // así que el hueco de shotSpacing entre proyectiles se mantiene.
+  bossFinal: {
+    kind: 'final',
+    w: 56,
+    h: 32,
+    y: 40,
+    hp: 50,
+    invulnSeconds: 0.15,
+    dyingSeconds: 2.5,
+    points: 100000,
+    shotSpeed: 65,
+    shotSpacing: 40,
+    laserBulletsPerHit: 6,
+    // Pendiente máxima de un disparo dirigido (px en horizontal por px en vertical).
+    maxAimSlope: 0.4,
+    phases: [
+      { minHp: 38, speedX: 45, interval: 2.6, shots: 2, shotSpeed: 65, aimed: false },
+      { minHp: 25, speedX: 60, interval: 2.2, shots: 2, shotSpeed: 70, aimed: true },
+      { minHp: 12, speedX: 80, interval: 2.0, shots: 2, shotSpeed: 75, aimed: true },
+      { minHp: 0, speedX: 95, interval: 1.7, shots: 3, shotSpeed: 80, aimed: true },
+    ],
+    colors: ['#b48cff', '#ff6bd6', '#ff9f43', '#ff3b3b'],
   },
   laser: { maxBullets: 2, perSecond: 4, bulletSpeed: 300, bulletW: 2, bulletH: 6 },
   enemy: {

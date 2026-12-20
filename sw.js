@@ -1,6 +1,6 @@
 // Service worker. La versión se sube a mano y debe coincidir con src/version.js.
 // La lista de archivos es fija: tests/precache.test.js comprueba que está completa.
-const VERSION = '11';
+const VERSION = '12';
 const CACHE = `arkanoid-${VERSION}`;
 
 const PRECACHE = [

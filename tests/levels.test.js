@@ -57,9 +57,17 @@ test('rechaza un ladrillo encerrado por dorados', () => {
   assert.ok(result.errors.some((e) => e.includes('inalcanzables')));
 });
 
-test('rechaza el objetivo boss fuera de std-20', () => {
-  const level = base({ objective: 'boss' });
-  assert.equal(validateLevel(level).ok, false);
+test('rechaza el objetivo boss fuera de std-20 y std-40', () => {
+  assert.equal(validateLevel(base({ objective: 'boss' })).ok, false);
+  assert.equal(validateLevel(base({ id: 'std-39', objective: 'boss' })).ok, false);
+  assert.equal(validateLevel(base({ id: 'std-40', objective: 'boss' })).ok, true);
+});
+
+test('acepta ids std-01 a std-40 y rechaza std-41', () => {
+  assert.equal(validateLevel(base({ id: 'std-40' })).ok, true);
+  assert.equal(validateLevel(base({ id: 'std-30' })).ok, true);
+  assert.equal(validateLevel(base({ id: 'std-41' })).ok, false);
+  assert.equal(validateLevel(base({ id: 'std-00' })).ok, false);
 });
 
 test('rechaza una cápsula sobre un ladrillo dorado o sobre una celda vacía', () => {
@@ -90,4 +98,19 @@ test('no lanza con entradas mal formadas', () => {
   for (const bad of [null, undefined, 3, 'x', [], {}]) {
     assert.equal(validateLevel(bad).ok, false);
   }
+});
+
+test('la segunda parte es más difícil: plateados más duros y bola más rápida', async () => {
+  const { silverHits } = await import('../src/sim/bricks.js');
+  const { launchSpeedFor } = await import('../src/sim/world.js');
+  const { CONFIG } = await import('../src/config.js');
+  assert.equal(silverHits(20), 4);
+  assert.equal(silverHits(30), 4);
+  assert.equal(silverHits(31), 5);
+  assert.equal(silverHits(40), 5);
+  assert.equal(launchSpeedFor(1), CONFIG.ball.speedStart);
+  assert.equal(launchSpeedFor(20), CONFIG.ball.speedStart);
+  assert.ok(launchSpeedFor(21) > launchSpeedFor(20));
+  assert.ok(launchSpeedFor(39) > launchSpeedFor(21));
+  assert.ok(launchSpeedFor(40) <= CONFIG.ball.levelSpeed.max);
 });
